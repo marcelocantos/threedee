@@ -114,6 +114,8 @@ def run_model(model, overrides, samples=1500, seed=0, check=True):
             g = {"__name__": "__main__", "__file__": str(path)}
             exec(code, g)
             rec["status"] = "built"
+            if g.get("unrounded"):
+                rec["unrounded"] = list(g["unrounded"])
         except ValueError as e:
             rec["status"] = "rejected"
             rec["error"] = str(e)[:300]
@@ -131,6 +133,7 @@ def run_model(model, overrides, samples=1500, seed=0, check=True):
             return rec
         name, shape, kw = stls[stl_index]
         rec["stl"] = name
+        rec["_shape"], rec["_kw"] = shape, kw
         if check:
             t1 = time.time()
             rep = meshcheck.check(shape, seed=seed, samples=samples,
@@ -198,11 +201,11 @@ def main():
         rec["index"] = i
         if "report" in rec:
             rec["problems"] = meshcheck.problems(rec["report"])
-        line = json.dumps(rec, default=str)
+        line = json.dumps({k: v for k, v in rec.items() if not k.startswith("_")}, default=str)
         if out:
             out.write(line + "\n")
             out.flush()
-        brief = {k: rec.get(k) for k in ("index", "status", "build_s", "check_s", "problems", "error")}
+        brief = {k: rec.get(k) for k in ("index", "status", "build_s", "check_s", "problems", "error", "unrounded")}
         if "report" in rec:
             r = rec["report"]
             brief["solids"] = r["brep"]["solids"]

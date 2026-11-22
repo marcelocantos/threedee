@@ -1,0 +1,10 @@
+as shipped                   solids 1 volume   15984.1 valid True self-intersecting 1 open 0 non-manifold 0
+tab moved +0.05              solids 1 volume   15984.2 valid True self-intersecting 0 open 0 non-manifold 0
+tab moved -0.05              solids 1 volume   15984.1 valid True self-intersecting 0 open 0 non-manifold 0
+d = 0                        solids 3 volume   15980.5 valid True self-intersecting 0 open 0 non-manifold 24
+d = 1e-06                    solids 4 volume     248.4 valid True self-intersecting 0 open 0 non-manifold 0
+d = 1e-05                    solids 10 volume    1302.9 valid True self-intersecting 0 open 0 non-manifold 0
+d = 0.0001                   solids 1 volume   15980.8 valid True self-intersecting 1 open 105 non-manifold 0
+d = 0.0003                   solids 1 volume   15981.6 valid True self-intersecting 1 open 283 non-manifold 0
+d = 0.003                    solids 1 volume   15992.3 valid True self-intersecting 1 open 0 non-manifold 0
+d = 0.01                     solids 1 volume   16017.1 valid True self-intersecting 1 open 0 non-manifold 0
