@@ -6,8 +6,8 @@ and features large enough to print, for every parameter value it accepts.
 
 Answer, in short: **not uniformly.** Of the 17 default builds, 14 pass every
 check. Three do not. rotary-bearing's shipped STL is open (4 boundary edges).
-bosch-adapter's solid self-intersects at a tangent snap tab, and every swept
-parameter set breaks something. router-bit-rack's solid is an invalid BREP
+bosch-adapter's solid self-intersects at a tangent snap tab, and 25 of 26
+swept parameter sets break at least one invariant. router-bit-rack's solid is an invalid BREP
 (`is_valid` is False). All three come from exact tangency or coincidence that
 the port carried over from SCAD, where faceted circles hid it. No script
 checks the validity of what it exports except scale-rails (one valid solid)
@@ -151,8 +151,8 @@ side, since the ledge's shape changes.
 ### D2. bosch-adapter is one solid with no self-intersection for every accepted value (it holds for none)
 
 Severity: medium-high. The shipped solid fails `BRepAlgoAPI_Check`. The fix
-for the earlier cracks rests on one epsilon, and every swept parameter set
-broke at least one invariant. At `d = 1e-6` the build exports 4 solids with
+for the earlier cracks rests on one epsilon, and 25 of 26 swept parameter
+sets broke at least one invariant. At `d = 1e-6` the build exports 4 solids with
 248 mm³ in total (the part is 15,984 mm³) and exits 0.
 
 Mechanism, part 1 (default): each snap-tab blob, a sphere and cylinder of
@@ -179,7 +179,7 @@ would otherwise graze, as its comment says. The result is not monotone in
     d = 0.01                     solids 1 volume   16017.1 valid True self-intersecting 1 open 0 non-manifold 0
 
 Sweep (`results/sweep-bosch-adapter-s20261122.jsonl`, seed 20261122): 26
-accepted sets, 26 with violations. Open meshes (108–123 boundary edges) at
+accepted sets, 25 with violations (self-intersection in most). Open meshes (108–123 boundary edges) at
 `chordlo = 10.125` alone and at two random sets; 2 non-manifold edges at
 `dot = 1.5`, `dot = 2.5` and `hslotmid = 14.075`; two random sets with mesh
 volume 2 % and 10 % off the BREP volume.
@@ -247,6 +247,76 @@ needs the validity check added to confirm.
   (`led-stumps spacing = 10`). Low value to fix unless the parts get
   parameters on the command line.
 
+- **F6. Two fit checks for one tray.** `projects/haberdasher/geometry.py:600`
+  and `projects/dissections/cabinet.py:606` both test "every kerfed tile
+  vertex is at least 0.98 × kerf inside the pocket", by different routes
+  (signed distance on a convex pocket; ray cast plus edge distance). At
+  `kerf = 0` the haberdasher is rejected (a vertex on the boundary reads a
+  hair negative) and the other three trays are accepted, with tiles exactly
+  the pocket size and no clearance (`results/tray-kerf.jsonl`). Neither
+  check demands a positive clearance. Change: one containment function,
+  and a minimum kerf (say 0.1 mm) in `build_print`. Cost: small; the
+  existing exact tests in `test_cabinet.py` and `test_haberdasher.py` cover
+  the polygons.
+- **F7. Fixed counts against swept sizes.** screw-box-partitions cuts a fixed
+  9 × 11 drain-hole grid at 4 mm pitch round the centre while `h` and `w` are
+  constants beside it. At `h = 33.49` (−18 %) the outer holes break through
+  the body's edge and leave a 0.06 mm sliver at (0.10, 20.92, 1.0); with
+  `c = 4.45` a 0.03 mm sliver at the chamfer. The grid should be derived
+  from `h` and `w` (or guarded) if those are ever changed.
+
+## Sweeps
+
+Seed 20261122. One-at-a-time ±25 % on every top-level numeric constant
+(guard thresholds, bed and material constants excluded), plus 12 random
+multi-constant sets per part; 300 thickness samples a run. Only top-level
+constants are swept; constants inside functions (rotary-bearing's
+`base_plate` arguments, triton-lifter's gear arguments, the dissection
+specs) are not, which is why rotary-bearing has 18 runs.
+
+| Part | Runs | Rejected by the script | Crashed | With violations | Least wall seen |
+|---|---|---|---|---|---|
+| baby-gate-latch | 18 | 0 | 0 | 0 | 0.04 mm (barb point) |
+| bosch-adapter | 26 | 0 | 0 | **25** | 0.06 mm |
+| catflap-rpi | 38 | 0 | 0 | 0 | 0.12 mm |
+| nailgun-tip | 30 | 0 | 0 | 0 | 0.09 mm |
+| rotary-bearing | 18 | 0 | 0 | **18** (D1, 4 open edges in every run) | 1.40 mm |
+| screw-box-partitions | 22 | 0 | 0 | 0 | 0.003 mm (F7) |
+| starlock-holders | 18 | 2 (fillet refused: `tab_t = 1.5`, `rounding = 1.0`) | 0 | 0 | 0.07 mm |
+
+The unguarded SCAD ports thin out quickly under ±25 %: catflap-rpi reaches
+0.12 mm with a thinner `wall` and longer `cam`, nailgun-tip 0.09 mm with a
+narrower top. That is expected of unguarded constants and is not counted as
+a defect; the manifold invariants (I1–I6) held in every one of those runs.
+
+Dissection trays, kerf 0 to 2 mm on all four dissections and the
+haberdasher's own record (`tray_kerf.py`, `results/tray-kerf.jsonl`): 45
+runs, 2 rejected (haberdasher at kerf 0), 0 crashed, 0 with violations; each
+export is the tray plus one solid per tile, with no overlaps and no open
+edges. The least walls (0.13–0.39 mm) are the dissection pieces' own acute
+corners.
+
+Near-degenerate inputs (`degenerate.py`, `results/degenerate.jsonl`):
+
+| Case | Result |
+|---|---|
+| bosch-adapter `d` from 0 to 0.01 | D2: non-manifold at 0, most of the part lost at 1e-6 and 1e-5, open mesh at 1e-4 and 3e-4, self-intersecting from 1e-4 up |
+| starlock-holders `e = 0`, `1e-7` | identical valid result: the countersink cones overrun the rail, so the epsilon is not needed |
+| screw-box-partitions rib `r2` = 0.69, 0.70 (tangent to the 1.4 mm body's top), 0.71 | all valid, closed, one solid: OCCT handles this tangency |
+| magnet-tube `wall = 0.001` | valid, closed |
+| magnet-tube `flare = 0` | OCCT exception "cone with two identic radii" (I10) |
+| nailgun-tip `Txy = 2.5` (zero-width cavity bottom) | valid, closed |
+| led-stumps `spacing = 10` (stumps tangent) | 14 solids touching: 6 non-manifold edges in the STL (I5) |
+| catflap-rpi `drop_r = 1e-4` | OCCT "offset Error" (I10) |
+
+Not swept, for time: router-bit-rack (the validator alone takes 2 minutes a
+run), scale-rails (18 s to build, 770,000 triangles), led-stumps,
+ring-hook, machinist-square-mount, magnet-tube, triton-lifter, mixer-stand,
+puzzle-tray and express-1m2-stand (the run was still going when this
+report was cut; any later results land in `results/` uncommitted). As-Cut
+was not swept: its geometry comes from measurement logs, and its oracle
+tests cover it.
+
 ## Unconfirmed suspicions
 
 - **U1.** router-bit-rack's intersecting wires: which wires, and why the
@@ -267,12 +337,14 @@ Read in full: AGENTS.md, CLAUDE.md, `~/.claude/python.md`, the threedee rows
 of the spare-capacity ledger, `Makefile`, `pyproject.toml`,
 `projects/export_part/`, all twelve `projects/*.py` SCAD ports,
 `projects/trolley-key/ring_hook.py`, `projects/scale-rails/scale_rails.py`,
-and `projects/dissections/tray.py` (build and checks). Skimmed: puzzle-tray,
-express-1m2-stand and mixer-stand (parameters and guards only). Not reached:
-`projects/haberdasher/`, `projects/dissections/cabinet.py`, `projects/ascut/`
+and `projects/dissections/tray.py` (build and checks), the two `tiles_fit`
+functions. Skimmed: puzzle-tray,
+express-1m2-stand and mixer-stand (parameters and guards only). Not reached: the
+rest of `projects/haberdasher/geometry.py` and `projects/dissections/cabinet.py`
+(the inset and containment maths), `projects/ascut/`
 geometry, `tools/geometry_record.py` beyond its role, `tools/bambu/`.
 
-Swept so far: see the sweep section (added as the runs finish). The Pueue
+Swept: seven SCAD ports and the dissection trays (see Sweeps). The Pueue
 `default` group had 37 tasks queued ahead of this run's sweep task, so it
 would not have started within the allowance; the task was removed and the
 sweeps run as one background process at `nice`, with 300 thickness samples
