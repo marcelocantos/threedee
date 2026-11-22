@@ -282,7 +282,13 @@ specs) are not, which is why rotary-bearing has 18 runs.
 | nailgun-tip | 30 | 0 | 0 | 0 | 0.09 mm |
 | rotary-bearing | 18 | 0 | 0 | **18** (D1, 4 open edges in every run) | 1.40 mm |
 | screw-box-partitions | 22 | 0 | 0 | 0 | 0.003 mm (F7) |
-| starlock-holders | 18 | 2 (fillet refused: `tab_t = 1.5`, `rounding = 1.0`) | 0 | 0 | 0.07 mm |
+| starlock-holders | 30 | 2 (OCCT fillet failure: `tab_t = 1.5`, `rounding = 1.0`) | 0 | 0 | 0.07 mm |
+| ring-hook (cut short) | 8 | 2 (OCCT fillet failure: `ring_r = 5.06`, `foot_r = 7.5`) | 0 | 0 | 1.32 mm |
+
+"Rejected" counts any `ValueError`. For starlock-holders and ring-hook these
+are build123d's fillet failures, not the scripts' own guards: the build
+fails loudly, which is safe, but the message names a fillet radius rather
+than the parameter.
 
 The unguarded SCAD ports thin out quickly under ±25 %: catflap-rpi reaches
 0.12 mm with a thinner `wall` and longer `cam`, nailgun-tip 0.09 mm with a
@@ -311,9 +317,12 @@ Near-degenerate inputs (`degenerate.py`, `results/degenerate.jsonl`):
 
 Not swept, for time: router-bit-rack (the validator alone takes 2 minutes a
 run), scale-rails (18 s to build, 770,000 triangles), led-stumps,
-ring-hook, machinist-square-mount, magnet-tube, triton-lifter, mixer-stand,
-puzzle-tray and express-1m2-stand (the run was still going when this
-report was cut; any later results land in `results/` uncommitted). As-Cut
+machinist-square-mount, magnet-tube, triton-lifter, mixer-stand,
+puzzle-tray and express-1m2-stand. The ring-hook sweep was stopped after 8
+runs. These are residue: their defaults pass every check, but their
+parameter neighbourhoods are unmeasured. The guarded parts (scale-rails,
+puzzle-tray, express-1m2-stand, mixer-stand) are the most valuable next
+sweep, since their guards claim a range. As-Cut
 was not swept: its geometry comes from measurement logs, and its oracle
 tests cover it.
 
