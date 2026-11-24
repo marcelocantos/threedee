@@ -31,7 +31,7 @@
     },
     "projects/bosch_adapter.py": {
       "bosch-adapter.step": {
-        "volume": "15983.615128618689",
+        "volume": "15983.662733213358",
         "bbox_min": [
           "-23.980000000000004",
           "-23.980000000000004",
@@ -43,16 +43,16 @@
           "24.800000100000059"
         ],
         "center_of_mass": [
-          "0.00014476374921643749",
-          "-5.403247112581913e-05",
-          "12.146375032688351"
+          "0.00014475058595865507",
+          "-5.2586741357981258e-05",
+          "12.146204050240627"
         ],
         "face_count": 43
       },
       "bosch-adapter.stl": {
         "triangles": 19638,
-        "mesh_sha256": "22c3b5e79bf6d251559fd990d28f9da300eb7432edf85e272f7a243b31c1f0cf",
-        "raw_sha256": "2fe17df0297de8e29b1603d71500fe2638fc599978d256fe3d1744a9a8bfcbef"
+        "mesh_sha256": "1d276a91cab3ca00e1420e9ce71305dc477c02250dea2e2d4b4f3771b7eab40d",
+        "raw_sha256": "e083b5bda59e6370d7d01a4d3358d9ebb111bde5625953f77cdce7aed25e4259"
       }
     },
     "projects/catflap_rpi.py": {

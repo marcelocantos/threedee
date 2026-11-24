@@ -94,11 +94,22 @@ tab_slot = tab_shell & mask
 # Snap tabs: a scaled sphere+cylinder blob, mounted on the tab-slot wall at
 # angle 0 and 180.
 dot = 2
+# After Rot(-90, 0, 0) the blob extends exactly `dot` below its centre, so a
+# centre at hslotmid + dot is tangent to the slot end. That is a
+# self-intersection, and at other values of dot the mesher leaves a
+# non-manifold edge. 0.05 mm of clearance removes the tangency; the tab
+# stays on the wall.
+TAB_CLEARANCE = 0.05
 tabs = []
 for i in range(2):
     blob = union(Sphere(radius=dot), Cylinder(radius=dot, height=3 * dot, align=MIN_Z))
     scaled = scale(blob, by=(2, 1, 0.2))
-    tabs.append(Rot(0, 0, 180 * i) * Pos(0, -rslotmid - 0.3, hslotmid + dot) * Rot(-90, 0, 0) * scaled)
+    tabs.append(
+        Rot(0, 0, 180 * i)
+        * Pos(0, -rslotmid - 0.3, hslotmid + dot + TAB_CLEARANCE)
+        * Rot(-90, 0, 0)
+        * scaled
+    )
 snap_tabs = union(*tabs)
 
 assembly = union(main, primary_slots, tab_slot, snap_tabs)
