@@ -109,10 +109,12 @@ for i in range(grid_rows + 1):
             * cyl
         )
 
-# Clip below z=0
-clip = Pos(-10, -10, -10) * Box(grid_width + 20, grid_height + 20, 10, align=BOX_ALIGN)
-
-result = union_all - holes[0].fuse(*holes[1:]) - clip
+# Clip below z=0. Subtracting a box whose top face lies on the beam
+# bottoms builds one planar face whose wires OCCT rejects
+# (BRepCheck_IntersectingWires) once two tilted slot cylinders meet the
+# grid. A plane split keeps the same solid and a valid face.
+holed = union_all - holes[0].fuse(*holes[1:])
+result = split(holed, Plane.XY, keep=Keep.TOP)
 
 import export_part
 

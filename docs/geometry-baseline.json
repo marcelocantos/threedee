@@ -213,7 +213,7 @@
     },
     "projects/router_bit_rack.py": {
       "router-bit-rack.step": {
-        "volume": "107751.89554136177",
+        "volume": "107751.89554625735",
         "bbox_min": [
           "-5.0000001000000003",
           "-5.1763810020500003",
@@ -225,16 +225,16 @@
           "13.851131067272924"
         ],
         "center_of_mass": [
-          "108.01573692055283",
-          "112.54187502222787",
-          "4.5751701981362771"
+          "108.01573692051592",
+          "112.54187502255992",
+          "4.5751701988339351"
         ],
-        "face_count": 1701
+        "face_count": 1966
       },
       "router-bit-rack.stl": {
-        "triangles": 120582,
-        "mesh_sha256": "68deeac136e22abe5527ce86c24230f5d2f40a52d1f0065158f1864b30f1a169",
-        "raw_sha256": "863a37f7cafadc2523cdb315912baf1cc6a5a4a19852eba75af0b3e83fab6a5c"
+        "triangles": 135040,
+        "mesh_sha256": "50df986a4b0816c3c1f0cf6243fa7b64d33c00454f7bd927dec1cff38ca7d475",
+        "raw_sha256": "407b79cdbe90a3b21fa8e4fe3e14ef9e1803f71ad4b5851f0c39ae2a19d1ed98"
       }
     },
     "projects/screw_box_partitions.py": {
