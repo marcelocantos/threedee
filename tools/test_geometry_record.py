@@ -7,7 +7,9 @@ import io
 import json
 import math
 import random
+import re
 import struct
+import subprocess
 import tempfile
 import unittest
 from fractions import Fraction
@@ -84,6 +86,17 @@ class MeshIdentityTests(unittest.TestCase):
 
 
 class GeometryToleranceTests(unittest.TestCase):
+    def test_make_builds_only_the_registered_part_generators(self):
+        completed = subprocess.run(
+            ["make", "--dry-run", "--always-make", "all"],
+            cwd=geometry_record.ROOT, capture_output=True, text=True, check=True,
+        )
+        scripts = re.findall(r"python\s+(\.\./\S+\.py)", completed.stdout)
+        self.assertCountEqual(
+            [Path(script).name for script in scripts],
+            [Path(script).name for script, _args in geometry_record.PARTS],
+        )
+
     def test_step_noise_applies_only_to_the_artifact_that_showed_it(self):
         unstable_script = "projects/scale-rails/scale_rails.py"
         unstable_file = "scale-rails-plate.step"

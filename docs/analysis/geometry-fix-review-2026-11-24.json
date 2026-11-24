@@ -1,0 +1,405 @@
+{
+  "base": "09a057de8dd2adfd5598414e8065e598543d71e3",
+  "reviewed_head": "4c990e5",
+  "method": "Real uv run --frozen --offline CLI STL/STEP exports with source at base and tip, restoring bytes in finally; imported STEP for dimensions; exact float32 vertex welding on the written STL. Rack bore signatures include radius, cylinder-axis location and direction, face bounds and area.",
+  "comparisons": {
+    "bosch_adapter": {
+      "base": {
+        "files": {
+          "bosch-adapter.step": {
+            "volume": "15983.615128618689",
+            "bbox_min": [
+              "-23.980000000000004",
+              "-23.980000000000004",
+              "-1.0000000276415029e-07"
+            ],
+            "bbox_max": [
+              "23.980000000000004",
+              "23.980000000000004",
+              "24.800000100000059"
+            ],
+            "center_of_mass": [
+              "0.00014476374921643749",
+              "-5.403247112581913e-05",
+              "12.146375032688351"
+            ],
+            "face_count": 43
+          },
+          "bosch-adapter.stl": {
+            "triangles": 19638,
+            "mesh_sha256": "22c3b5e79bf6d251559fd990d28f9da300eb7432edf85e272f7a243b31c1f0cf",
+            "raw_sha256": "2fe17df0297de8e29b1603d71500fe2638fc599978d256fe3d1744a9a8bfcbef",
+            "occupancy_mm": 1.0,
+            "occupancy_sha256": "97a470eafac23be82a8ecc2409e57e12c7f9fc08f2c429a5477de6d70040c9ed",
+            "mesh_bbox_min": [
+              "-23.979999542236328",
+              "-23.979999542236328",
+              "-7.1054273576010019e-15"
+            ],
+            "mesh_bbox_max": [
+              "23.979999542236328",
+              "23.979999542236328",
+              "24.799999237060547"
+            ],
+            "mesh_area": "8301.4712495674103"
+          }
+        },
+        "valid": true,
+        "solids": 1,
+        "mesh": {
+          "open": 0,
+          "nonmanifold": 0,
+          "collapsed": 2
+        }
+      },
+      "tip": {
+        "files": {
+          "bosch-adapter.step": {
+            "volume": "15983.662733213358",
+            "bbox_min": [
+              "-23.980000000000004",
+              "-23.980000000000004",
+              "-1.0000000276415029e-07"
+            ],
+            "bbox_max": [
+              "23.980000000000004",
+              "23.980000000000004",
+              "24.800000100000059"
+            ],
+            "center_of_mass": [
+              "0.00014475058595865507",
+              "-5.2586741357981258e-05",
+              "12.146204050240627"
+            ],
+            "face_count": 43
+          },
+          "bosch-adapter.stl": {
+            "triangles": 19638,
+            "mesh_sha256": "1d276a91cab3ca00e1420e9ce71305dc477c02250dea2e2d4b4f3771b7eab40d",
+            "raw_sha256": "e083b5bda59e6370d7d01a4d3358d9ebb111bde5625953f77cdce7aed25e4259",
+            "occupancy_mm": 1.0,
+            "occupancy_sha256": "61f559c8bdb72ba6e37359db89b9e6e597c60d353aeea8124c7ae36d2711bcd9",
+            "mesh_bbox_min": [
+              "-23.979999542236328",
+              "-23.979999542236328",
+              "-7.1054273576010019e-15"
+            ],
+            "mesh_bbox_max": [
+              "23.979999542236328",
+              "23.979999542236328",
+              "24.799999237060547"
+            ],
+            "mesh_area": "8301.5042032065849"
+          }
+        },
+        "valid": true,
+        "solids": 1,
+        "mesh": {
+          "open": 0,
+          "nonmanifold": 0,
+          "collapsed": 2
+        }
+      }
+    },
+    "rotary_bearing": {
+      "base": {
+        "files": {
+          "rotary-bearing.step": {
+            "volume": "59554.443906579036",
+            "bbox_min": [
+              "-108.54053377838",
+              "-108.54053377838",
+              "0"
+            ],
+            "bbox_max": [
+              "108.54053377838",
+              "108.54053377838",
+              "7.4000000000000004"
+            ],
+            "center_of_mass": [
+              "1.4292270774104439e-11",
+              "-4.9095667358515532e-12",
+              "1.0208532620156006"
+            ],
+            "face_count": 41
+          },
+          "rotary-bearing.stl": {
+            "triangles": 9074,
+            "mesh_sha256": "bed93a54cace18746fb2d2a8847c88f75d16ab644e4744adafbf1b1253228d77",
+            "raw_sha256": "f36aa13a899fbc295ad1225d8e1d51de6853e8ad4c95426ade1075e79688b145",
+            "occupancy_mm": 1.0,
+            "occupancy_sha256": "74920830a210c06c74405645e79dfb60c6a0a294521d58aafb5863579ab9fe7f",
+            "mesh_bbox_min": [
+              "-108.54053497314453",
+              "-108.50679779052734",
+              "0"
+            ],
+            "mesh_bbox_max": [
+              "108.54053497314453",
+              "108.50679779052734",
+              "7.4000000953674316"
+            ],
+            "mesh_area": "84019.442751248265"
+          }
+        },
+        "valid": true,
+        "solids": 1,
+        "mesh": {
+          "open": 4,
+          "nonmanifold": 0,
+          "collapsed": 4
+        }
+      },
+      "tip": {
+        "files": {
+          "rotary-bearing.step": {
+            "volume": "59601.291885156694",
+            "bbox_min": [
+              "-108.54053377838",
+              "-108.54053377838",
+              "0"
+            ],
+            "bbox_max": [
+              "108.54053377838",
+              "108.54053377838",
+              "7.4000000000000004"
+            ],
+            "center_of_mass": [
+              "1.4312360963698321e-11",
+              "-4.8698112909374482e-12",
+              "1.021701496033087"
+            ],
+            "face_count": 45
+          },
+          "rotary-bearing.stl": {
+            "triangles": 9108,
+            "mesh_sha256": "de30f184134d23c5708ac73a8e885ca60da2763104a8b28d697b92e8bdc06a1a",
+            "raw_sha256": "ebfe6a00da872e6d5bea2ff16446111227e404e0ec131104620b524a08cd7d57",
+            "occupancy_mm": 1.0,
+            "occupancy_sha256": "5a2f62e1e490d7ec93d5dc7fd2e22c3185f8ed8273864c9151ab1e60840b2daa",
+            "mesh_bbox_min": [
+              "-108.54053497314453",
+              "-108.50679779052734",
+              "0"
+            ],
+            "mesh_bbox_max": [
+              "108.54053497314453",
+              "108.50679779052734",
+              "7.4000000953674316"
+            ],
+            "mesh_area": "83952.881769342159"
+          }
+        },
+        "valid": true,
+        "solids": 1,
+        "mesh": {
+          "open": 0,
+          "nonmanifold": 0,
+          "collapsed": 4
+        }
+      },
+      "opening_radius_mm": {
+        "base": 106.54053377838,
+        "tip": 106.49053377838
+      }
+    },
+    "led_stumps": {
+      "base": {
+        "files": {
+          "led-stumps.step": {
+            "volume": "17537.940988665407",
+            "bbox_min": [
+              "-5",
+              "-5",
+              "-10"
+            ],
+            "bbox_max": [
+              "17",
+              "77",
+              "10"
+            ],
+            "center_of_mass": [
+              "5.9999999999998384",
+              "35.999999999999886",
+              "3.1905250723145441e-17"
+            ],
+            "face_count": 56
+          },
+          "led-stumps.stl": {
+            "triangles": 14112,
+            "mesh_sha256": "ee42277c921e9b43f5aeb09d6f758939bfc25c7934ca6a6917f2094cdf926b94",
+            "raw_sha256": "63fbd4898a99bc5ccb89d75fda0febc7688007a34fe50c7b538af5bf2e726016",
+            "occupancy_mm": 1.0,
+            "occupancy_sha256": "b9087edb03caa6e317b731cc8e64cffa161e69c6794db12bcff747d47b4a1a6b",
+            "mesh_bbox_min": [
+              "-5",
+              "-4.998445987701416",
+              "-10"
+            ],
+            "mesh_bbox_max": [
+              "17",
+              "76.998443603515625",
+              "10"
+            ],
+            "mesh_area": "14506.611944388183"
+          }
+        },
+        "valid": true,
+        "solids": 14,
+        "mesh": {
+          "open": 0,
+          "nonmanifold": 0,
+          "collapsed": 0
+        }
+      },
+      "tip": {
+        "files": {
+          "led-stumps.step": {
+            "volume": "17537.940988665407",
+            "bbox_min": [
+              "-5",
+              "-5",
+              "-10"
+            ],
+            "bbox_max": [
+              "17",
+              "77",
+              "10"
+            ],
+            "center_of_mass": [
+              "5.9999999999998384",
+              "35.999999999999886",
+              "3.1905250723145441e-17"
+            ],
+            "face_count": 56
+          },
+          "led-stumps.stl": {
+            "triangles": 14112,
+            "mesh_sha256": "ee42277c921e9b43f5aeb09d6f758939bfc25c7934ca6a6917f2094cdf926b94",
+            "raw_sha256": "63fbd4898a99bc5ccb89d75fda0febc7688007a34fe50c7b538af5bf2e726016",
+            "occupancy_mm": 1.0,
+            "occupancy_sha256": "b9087edb03caa6e317b731cc8e64cffa161e69c6794db12bcff747d47b4a1a6b",
+            "mesh_bbox_min": [
+              "-5",
+              "-4.998445987701416",
+              "-10"
+            ],
+            "mesh_bbox_max": [
+              "17",
+              "76.998443603515625",
+              "10"
+            ],
+            "mesh_area": "14506.611944388183"
+          }
+        },
+        "valid": true,
+        "solids": 14,
+        "mesh": {
+          "open": 0,
+          "nonmanifold": 0,
+          "collapsed": 0
+        }
+      }
+    },
+    "router_bit_rack": {
+      "base": {
+        "files": {
+          "router-bit-rack.step": {
+            "volume": "107751.89554136177",
+            "bbox_min": [
+              "-5.0000001000000003",
+              "-5.1763810020500003",
+              "-1.0000182264670768e-07"
+            ],
+            "bbox_max": [
+              "221.00000009999999",
+              "231.84427681777473",
+              "13.851131067272924"
+            ],
+            "center_of_mass": [
+              "108.01573692055283",
+              "112.54187502222787",
+              "4.5751701981362771"
+            ],
+            "face_count": 1701
+          },
+          "router-bit-rack.stl": {
+            "triangles": 120582,
+            "mesh_sha256": "68deeac136e22abe5527ce86c24230f5d2f40a52d1f0065158f1864b30f1a169",
+            "raw_sha256": "863a37f7cafadc2523cdb315912baf1cc6a5a4a19852eba75af0b3e83fab6a5c",
+            "occupancy_mm": 1.0,
+            "occupancy_sha256": "15dc8b39f2ebf0844483565a07f0600132620bfed262ef237df9dbe53f147e4e",
+            "mesh_bbox_min": [
+              "-5",
+              "-5.1762995719909668",
+              "-3.0439607958518527e-17"
+            ],
+            "mesh_bbox_max": [
+              "221",
+              "231.8427734375",
+              "13.850728988647461"
+            ],
+            "mesh_area": "136754.37605117774"
+          }
+        },
+        "valid": true,
+        "solids": 1,
+        "mesh": {
+          "open": 0,
+          "nonmanifold": 0,
+          "collapsed": 0
+        }
+      },
+      "tip": {
+        "files": {
+          "router-bit-rack.step": {
+            "volume": "107751.89554625735",
+            "bbox_min": [
+              "-5.0000001000000003",
+              "-5.1763810020500003",
+              "-1.0000182264670768e-07"
+            ],
+            "bbox_max": [
+              "221.00000009999999",
+              "231.84427681777473",
+              "13.851131067272924"
+            ],
+            "center_of_mass": [
+              "108.01573692051592",
+              "112.54187502255992",
+              "4.5751701988339351"
+            ],
+            "face_count": 1966
+          },
+          "router-bit-rack.stl": {
+            "triangles": 135040,
+            "mesh_sha256": "50df986a4b0816c3c1f0cf6243fa7b64d33c00454f7bd927dec1cff38ca7d475",
+            "raw_sha256": "407b79cdbe90a3b21fa8e4fe3e14ef9e1803f71ad4b5851f0c39ae2a19d1ed98",
+            "occupancy_mm": 1.0,
+            "occupancy_sha256": "a9dee37d232bedd5b46417b47e56b90b8eeccd4f64800394de9399a180f86f62",
+            "mesh_bbox_min": [
+              "-5",
+              "-5.1762995719909668",
+              "-3.0439607958518527e-17"
+            ],
+            "mesh_bbox_max": [
+              "221",
+              "231.8427734375",
+              "13.850728988647461"
+            ],
+            "mesh_area": "136754.37605117779"
+          }
+        },
+        "valid": true,
+        "solids": 1,
+        "mesh": {
+          "open": 0,
+          "nonmanifold": 0,
+          "collapsed": 0
+        }
+      },
+      "bore_count": 100,
+      "bore_signature_max_delta": 0.0
+    }
+  }
+}

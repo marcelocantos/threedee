@@ -3,7 +3,7 @@ ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 UV   := uv run --frozen --offline --project $(ROOT)
 
 EXPORTER := projects/export_part/__init__.py
-PROJECTS := $(wildcard projects/*.py)
+PROJECTS := $(filter-out projects/test_%.py projects/shape_exec.py,$(wildcard projects/*.py))
 STAMPS   := $(PROJECTS:projects/%.py=export/.%.stamp)
 
 all: $(STAMPS) projects/trolley-key/export/.stamp projects/scale-rails/export/.stamp projects/puzzle-tray/export/.stamp projects/express-1m2-stand/export/.stamp projects/mixer-stand/export/.stamp
