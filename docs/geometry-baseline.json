@@ -187,7 +187,7 @@
     },
     "projects/rotary_bearing.py": {
       "rotary-bearing.step": {
-        "volume": "59554.443906579036",
+        "volume": "59601.291885156694",
         "bbox_min": [
           "-108.54053377838",
           "-108.54053377838",
@@ -199,16 +199,16 @@
           "7.4000000000000004"
         ],
         "center_of_mass": [
-          "1.4292270774104439e-11",
-          "-4.9095667358515532e-12",
-          "1.0208532620156006"
+          "1.4312360963698321e-11",
+          "-4.8698112909374482e-12",
+          "1.021701496033087"
         ],
-        "face_count": 41
+        "face_count": 45
       },
       "rotary-bearing.stl": {
-        "triangles": 9074,
-        "mesh_sha256": "bed93a54cace18746fb2d2a8847c88f75d16ab644e4744adafbf1b1253228d77",
-        "raw_sha256": "f36aa13a899fbc295ad1225d8e1d51de6853e8ad4c95426ade1075e79688b145"
+        "triangles": 9108,
+        "mesh_sha256": "de30f184134d23c5708ac73a8e885ca60da2763104a8b28d697b92e8bdc06a1a",
+        "raw_sha256": "ebfe6a00da872e6d5bea2ff16446111227e404e0ec131104620b524a08cd7d57"
       }
     },
     "projects/router_bit_rack.py": {

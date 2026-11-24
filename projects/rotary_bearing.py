@@ -70,9 +70,12 @@ def base_plate(
             RectangleRounded(2 * hw + 2 * corner_radius, 2 * hw + 2 * corner_radius, corner_radius)
         extrude(amount=t + 0.01)
 
-    # Cylindrical cuts at z=t
+    # cut_outer at `radius` meets the recess corners on a zero-width ledge
+    # at z = 2t, and the STL is open there. 0.05 mm less cut leaves a ledge.
+    # The recess and the buffer wall stay as they are.
+    RING_LEDGE = 0.05
     cut_outer = Pos(0, 0, t) * Cylinder(
-        radius=radius, height=t,
+        radius=radius - RING_LEDGE, height=t,
         align=(Align.CENTER, Align.CENTER, Align.MIN),
     )
     cut_inner = Pos(0, 0, t) * Cylinder(
