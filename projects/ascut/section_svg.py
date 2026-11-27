@@ -34,7 +34,12 @@ def section_svg(measurement: dict) -> str:
 
     poly = ""
     if points:
-        mapped = [f"{xy(x, y)[0]:.4f},{xy(x, y)[1]:.4f}" for x, y in points]
+        # The measured wire is the start of each edge. Repeat the first point
+        # so the closing edge is drawn.
+        closed = list(points)
+        if closed[0] != closed[-1]:
+            closed.append(closed[0])
+        mapped = [f"{xy(x, y)[0]:.4f},{xy(x, y)[1]:.4f}" for x, y in closed]
         poly = f'<polyline fill="none" stroke="#222" stroke-width="0.4" points="{" ".join(mapped)}"/>'
 
     labels = [

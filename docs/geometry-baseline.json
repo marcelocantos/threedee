@@ -57,7 +57,7 @@
     },
     "projects/catflap_rpi.py": {
       "catflap-rpi.step": {
-        "volume": "53965.973707541729",
+        "volume": "54062.318596032856",
         "bbox_min": [
           "-26.400000000000002",
           "-0.40000000000000002",
@@ -69,16 +69,16 @@
           "30.399999999999999"
         ],
         "center_of_mass": [
-          "16.445908505285708",
-          "31.321207887277353",
-          "11.494445286538669"
+          "16.390103506095876",
+          "31.317070583321332",
+          "11.503899782748588"
         ],
-        "face_count": 93
+        "face_count": 95
       },
       "catflap-rpi.stl": {
-        "triangles": 15390,
-        "mesh_sha256": "d9938020ac9f45671de762a883455c686c2ff74ffd38295a91102e33d3ad4668",
-        "raw_sha256": "d204c5be3c3af4e9d7f13613d8278df15c511408ff05aaff0ae7a5ac982f6095"
+        "triangles": 15394,
+        "mesh_sha256": "3d2c58511f0f053543f9d11b45ee01a004faff1ab1dc05098ff57d58e6cd15ac",
+        "raw_sha256": "a3a81960162cc082d276e8f0be1eaf2797c89d2d22ff89c527ba52696b348025"
       }
     },
     "projects/led_stumps.py": {
@@ -213,7 +213,7 @@
     },
     "projects/router_bit_rack.py": {
       "router-bit-rack.step": {
-        "volume": "107751.89554136177",
+        "volume": "107751.89554625735",
         "bbox_min": [
           "-5.0000001000000003",
           "-5.1763810020500003",
@@ -225,16 +225,16 @@
           "13.851131067272924"
         ],
         "center_of_mass": [
-          "108.01573692055283",
-          "112.54187502222787",
-          "4.5751701981362771"
+          "108.01573692051592",
+          "112.54187502255992",
+          "4.5751701988339351"
         ],
-        "face_count": 1701
+        "face_count": 1966
       },
       "router-bit-rack.stl": {
-        "triangles": 120582,
-        "mesh_sha256": "68deeac136e22abe5527ce86c24230f5d2f40a52d1f0065158f1864b30f1a169",
-        "raw_sha256": "863a37f7cafadc2523cdb315912baf1cc6a5a4a19852eba75af0b3e83fab6a5c"
+        "triangles": 135040,
+        "mesh_sha256": "50df986a4b0816c3c1f0cf6243fa7b64d33c00454f7bd927dec1cff38ca7d475",
+        "raw_sha256": "407b79cdbe90a3b21fa8e4fe3e14ef9e1803f71ad4b5851f0c39ae2a19d1ed98"
       }
     },
     "projects/screw_box_partitions.py": {
@@ -291,7 +291,7 @@
     },
     "projects/triton_lifter.py": {
       "triton-lifter.step": {
-        "volume": "6313.9655367207661",
+        "volume": "6247.4072303476378",
         "bbox_min": [
           "-16.054173582071883",
           "-16.054173582071883",
@@ -303,16 +303,16 @@
           "8.8173712134093272"
         ],
         "center_of_mass": [
-          "17.462375576847545",
-          "1.4620779387466593e-11",
-          "2.7503771455867261"
+          "17.648415337150119",
+          "1.4789574865464416e-11",
+          "2.7536687535576601"
         ],
         "face_count": 2977
       },
       "triton-lifter.stl": {
         "triangles": 10616,
-        "mesh_sha256": "c0022d780e318e03dc134276c257050920e1e2d6b93f2627d8575e1380a5b9d5",
-        "raw_sha256": "8605a580a0db067a2ce4e6e918d15062122bfc5a7661ec75ad9be5c8d8370b98"
+        "mesh_sha256": "d37963eec6f3207057b94fdf2311e192225bfdeb8b4362b701188cc83630b42e",
+        "raw_sha256": "c6481a84c4461aaffc8a16ea2141d569fb324c5dc916ffceb5ff273d71fd5896"
       }
     },
     "projects/trolley-key/ring_hook.py": {

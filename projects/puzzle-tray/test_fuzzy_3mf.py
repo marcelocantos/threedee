@@ -3,6 +3,7 @@
 
 import json
 import runpy
+import stat
 import subprocess
 import sys
 import zipfile
@@ -14,8 +15,19 @@ SCRIPT = Path(__file__).with_name("fuzzy_3mf.py")
 AMS_LOAD = "M620 S[initial_no_support_extruder]A\n"
 
 
-@pytest.mark.parametrize("include_ams", [True, False], ids=["included-ams", "missing-ams"])
-def test_fuzzy_project_requires_and_preserves_ams_start(tmp_path, monkeypatch, include_ams):
+@pytest.mark.parametrize(
+    "include_ams, existing",
+    [
+        (True, False),
+        pytest.param(
+            True, True,
+            marks=pytest.mark.skipif(sys.platform == "win32", reason="POSIX permission modes"),
+        ),
+        (False, False),
+    ],
+    ids=["included-ams", "rebuild-with-existing-mode", "missing-ams"],
+)
+def test_fuzzy_project_requires_and_preserves_ams_start(tmp_path, monkeypatch, include_ams, existing):
     root = tmp_path / "presets"
     records = {
         "machine/base.json": {"name": "Base", "machine_start_gcode": "G28\n"},
@@ -57,6 +69,9 @@ def test_fuzzy_project_requires_and_preserves_ams_start(tmp_path, monkeypatch, i
             archive.writestr("Metadata/plate_1.gcode", "stale")
 
     out = tmp_path / "tray.3mf"
+    if existing:
+        out.write_bytes(b"previous project")
+        out.chmod(0o640)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(subprocess, "run", slicer)
     monkeypatch.setattr(sys, "path", sys.path.copy())
@@ -74,8 +89,53 @@ def test_fuzzy_project_requires_and_preserves_ams_start(tmp_path, monkeypatch, i
         for preset in settings.values():
             assert preset["from"] == "system"
             assert "inherits" not in preset and "include" not in preset
+        if existing:
+            assert stat.S_IMODE(out.stat().st_mode) == 0o640
     else:
         with pytest.raises(SystemExit, match=r"machine_start_gcode has no M620 S\["):
             runpy.run_path(str(SCRIPT), run_name="__main__")
         assert not settings
         assert not out.exists()
+
+
+def test_failed_rebuild_leaves_the_existing_project(tmp_path, monkeypatch):
+    root = tmp_path / "presets"
+    records = {
+        "machine/base.json": {"name": "Base", "machine_start_gcode": "G28\n"},
+        "machine/printer.json": {
+            "name": "Bambu Lab X1 Carbon 0.4 nozzle",
+            "inherits": "Base",
+            "include": ["AMS"],
+        },
+        "process/standard.json": {
+            "name": "0.20mm Standard @BBL X1C", "include": ["Process Defaults"],
+        },
+        "process/defaults.json": {"name": "Process Defaults", "layer_height": "0.2"},
+        "filament/pla.json": {
+            "name": "Bambu PLA Basic @BBL X1C", "include": ["Filament Defaults"],
+        },
+        "filament/ams.json": {"name": "AMS", "machine_start_gcode": AMS_LOAD},
+        "filament/defaults.json": {"name": "Filament Defaults", "nozzle_temperature": ["220"]},
+    }
+    for relative, data in records.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data))
+
+    def slicer(command, **kwargs):
+        assembled = command[command.index("--export-3mf") + 1]
+        with zipfile.ZipFile(assembled, "w") as archive:
+            archive.writestr("Metadata/model_settings.config", "<config></config>")
+            archive.writestr("3D/3dmodel.model", "mesh")
+
+    out = tmp_path / "tray.3mf"
+    original = b"x" * 400
+    out.write_bytes(original)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(subprocess, "run", slicer)
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--presets", str(root), "--out", str(out)])
+
+    with pytest.raises(SystemExit, match="Modifier part not found"):
+        runpy.run_path(str(SCRIPT), run_name="__main__")
+    assert out.read_bytes() == original

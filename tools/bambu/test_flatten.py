@@ -88,6 +88,42 @@ def test_index_only_contains_named_presets(preset_tree):
     assert ("machine", "Printer") in index
 
 
+@pytest.mark.parametrize(
+    "start",
+    [
+        "; note only: M620 S[initial_no_support_extruder]A\nG28\n",
+        "prefix M620 S[oops",
+        "M620 S[oops\n",
+        "M620 S[initial_no_support_extruder]A".replace("M620", "M621"),
+    ],
+    ids=["comment", "embedded-substring", "missing-template", "different-command"],
+)
+def test_ams_start_requires_an_uncommented_load_command(preset_tree, tmp_path, start):
+    path = preset_tree / "machine" / "main.json"
+    data = json.loads(path.read_text())
+    data["machine_start_gcode"] = start
+    path.write_text(json.dumps(data))
+    out = tmp_path / "out"
+
+    completed = _flatten(preset_tree, out)
+
+    assert completed.returncode == 1, completed.stdout
+    assert "machine_start_gcode has no M620 S[" in completed.stderr
+
+
+def test_ams_start_accepts_the_template_command_after_other_lines(preset_tree, tmp_path):
+    path = preset_tree / "machine" / "main.json"
+    data = json.loads(path.read_text())
+    data["machine_start_gcode"] = "G28\nM620 S[initial_no_support_extruder]A ; tray\n"
+    path.write_text(json.dumps(data))
+    out = tmp_path / "out"
+
+    completed = _flatten(preset_tree, out)
+
+    assert completed.returncode == 0, completed.stderr
+    assert "M620_S[ True" in completed.stdout
+
+
 def test_offline_cli_refuses_an_include_inheritance_cycle(preset_tree, tmp_path):
     (preset_tree / "machine" / "common.json").write_text(json.dumps({"name": "Common", "include": ["Printer"]}))
     out = tmp_path / "out"

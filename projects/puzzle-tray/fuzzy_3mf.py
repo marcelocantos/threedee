@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -63,27 +64,42 @@ with tempfile.TemporaryDirectory() as tmp:
     if not os.path.exists(assembled):
         raise SystemExit("Bambu Studio CLI did not write the project")
 
-    zin = zipfile.ZipFile(assembled)
-    with zipfile.ZipFile(args.out, "w", zipfile.ZIP_DEFLATED) as zout:
-        for item in zin.infolist():
-            if re.match(r"Metadata/(plate_\d+\.gcode(\.md5)?|slice_info\.config|plate_\d+\.json)$", item.filename):
-                continue  # stale slice of the unmodified assembly
-            data = zin.read(item.filename)
-            if item.filename == "Metadata/model_settings.config":
-                s = data.decode()
-                pat = (r'<part id="(\d+)" subtype="normal_part"( uuid="[^"]*")?>\s*'
-                       rf'<metadata key="name" value="{re.escape(MOD)}"/>')
-                m = re.search(pat, s)
-                if not m:
-                    raise SystemExit("Modifier part not found in the assembled project")
-                s = (s[:m.start()]
-                     + f'<part id="{m.group(1)}" subtype="modifier_part"{m.group(2) or ""}>\n'
-                     + f'      <metadata key="name" value="{MOD}"/>\n'
-                     + '      <metadata key="fuzzy_skin" value="external"/>\n'
-                     + f'      <metadata key="fuzzy_skin_thickness" value="{args.thickness}"/>\n'
-                     + f'      <metadata key="fuzzy_skin_point_distance" value="{args.point_distance}"/>'
-                     + s[m.end():])
-                s = re.sub(r'\s*<metadata key="gcode_file" value="[^"]*"/>', "", s)
-                data = s.encode()
-            zout.writestr(item, data)
+    # Rewrite the modifier before opening --out. ZipFile(..., "w") truncates
+    # the previous project, and a SystemExit after that leaves a partial zip.
+    with zipfile.ZipFile(assembled) as zin:
+        try:
+            settings = zin.read("Metadata/model_settings.config").decode()
+        except KeyError:
+            raise SystemExit("Modifier part not found in the assembled project") from None
+        pat = (r'<part id="(\d+)" subtype="normal_part"( uuid="[^"]*")?>\s*'
+               rf'<metadata key="name" value="{re.escape(MOD)}"/>')
+        match = re.search(pat, settings)
+        if not match:
+            raise SystemExit("Modifier part not found in the assembled project")
+        settings = (settings[:match.start()]
+                    + f'<part id="{match.group(1)}" subtype="modifier_part"{match.group(2) or ""}>\n'
+                    + f'      <metadata key="name" value="{MOD}"/>\n'
+                    + '      <metadata key="fuzzy_skin" value="external"/>\n'
+                    + f'      <metadata key="fuzzy_skin_thickness" value="{args.thickness}"/>\n'
+                    + f'      <metadata key="fuzzy_skin_point_distance" value="{args.point_distance}"/>'
+                    + settings[match.end():])
+        settings = re.sub(r'\s*<metadata key="gcode_file" value="[^"]*"/>', "", settings)
+        settings_bytes = settings.encode()
+        out_path = Path(args.out)
+        staging_dir = out_path.parent if out_path.parent.as_posix() not in ("", ".") else Path(".")
+        fd, tmp_name = tempfile.mkstemp(prefix=".fuzzy-", suffix=".3mf", dir=staging_dir)
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        try:
+            with zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zout:
+                for item in zin.infolist():
+                    if re.match(r"Metadata/(plate_\d+\.gcode(\.md5)?|slice_info\.config|plate_\d+\.json)$", item.filename):
+                        continue  # stale slice of the unmodified assembly
+                    data = settings_bytes if item.filename == "Metadata/model_settings.config" else zin.read(item.filename)
+                    zout.writestr(item, data)
+            if out_path.is_file():
+                shutil.copymode(out_path, tmp_path)
+            os.replace(tmp_path, out_path)
+        finally:
+            tmp_path.unlink(missing_ok=True)
 print(f"wrote {args.out}: fuzzy skin (outer walls, {args.thickness} mm, {args.point_distance} mm) on the grip modifier")

@@ -81,9 +81,24 @@ def resolve(idx, by_name, sub, name, seen=None):
 
 
 def has_ams_start(data: dict) -> bool:
+    """An uncommented M620 whose argument is the AMS extruder template.
+
+    The same split as send.has_ams_load: drop the comment, then take the
+    first two tokens. A mention inside a comment or another command is not
+    a load. Slicing turns the template into M620 S0A.
+    """
     start = data.get("machine_start_gcode", "")
-    # Studio stores a template; slicing turns this into M620 S0A.
-    return isinstance(start, str) and "M620 S[" in start
+    if not isinstance(start, str):
+        return False
+    for line in start.splitlines():
+        code = line.split(";", 1)[0]
+        tokens = code.split(maxsplit=2)
+        if len(tokens) < 2 or tokens[0] != "M620":
+            continue
+        argument = tokens[1]
+        if argument.startswith("S[") and "initial_no_support_extruder" in argument:
+            return True
+    return False
 
 
 def flatten(idx, by_name, sub, name, dest: Path, extra=None) -> dict:

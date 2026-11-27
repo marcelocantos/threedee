@@ -21,21 +21,21 @@ import zipfile
 from pathlib import Path
 
 AMS_LOAD = "M620 S0A"
+# The print command below tells the printer to run this member. --check has to
+# read that member and no other: a suffix such as not_plate_1.gcode is a
+# different file, and plate_2.gcode is a different plate.
+PLATE_GCODE = "Metadata/plate_1.gcode"
 
 
 def plate_gcode_text(path: Path) -> str:
     if path.suffix == ".gcode":
         return path.read_text(errors="replace")
     with zipfile.ZipFile(path) as zf:
-        names = [
-            n for n in zf.namelist()
-            if n.endswith(".gcode") and not n.endswith(".gcode.md5")
-        ]
-        if not names:
-            raise SystemExit(f"no gcode in {path}")
-        preferred = [n for n in names if n.endswith("plate_1.gcode") or n.endswith("/plate_1.gcode")]
-        name = preferred[0] if preferred else names[0]
-        return zf.read(name).decode("utf-8", errors="replace")
+        try:
+            data = zf.read(PLATE_GCODE)
+        except KeyError:
+            raise SystemExit(f"no {PLATE_GCODE} in {path}") from None
+        return data.decode("utf-8", errors="replace")
 
 
 def has_ams_load(text: str) -> bool:
@@ -100,7 +100,7 @@ def main(argv=None) -> int:
             "print": {
                 "sequence_id": str(int(time.time())),
                 "command": "project_file",
-                "param": "Metadata/plate_1.gcode",
+                "param": PLATE_GCODE,
                 "url": f"ftp:///{remote}",
                 "file": remote,
                 "subtask_name": job,

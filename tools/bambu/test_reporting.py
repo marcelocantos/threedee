@@ -138,6 +138,45 @@ def test_light_returns_the_acknowledged_result(bambu_command, capsys, result, ex
 
 
 @pytest.mark.parametrize(
+    "state, hold, hours",
+    [
+        ("RUNNING", "2", "0.02"),
+        ("FAILED", "100000", "0.001"),
+        ("FINISH", "100000", "0.001"),
+    ],
+    ids=["still-running", "failure-not-held", "finish-not-held"],
+)
+def test_monitor_timeout_is_not_a_finished_print(bambu_command, state, hold, hours):
+    monitor, client = bambu_command("monitor", {"print": {"gcode_state": state}})
+
+    code = monitor.main(["--interval", "0", "--hold", hold, "--max-hours", hours])
+
+    assert client.stopped
+    assert code == 1
+
+
+@pytest.mark.parametrize(
+    "reports",
+    [
+        ({"system": {"command": "ledctrl"}},),
+        ({"system": {"command": "get_version", "result": "success"}},),
+        (
+            {"system": {"command": "ledctrl", "result": "failed"}},
+            {"system": {"command": "get_version", "result": "success"}},
+        ),
+    ],
+    ids=["ledctrl-without-result", "other-command-success", "failed-ledctrl-then-other-success"],
+)
+def test_light_ignores_an_ack_that_is_not_a_ledctrl_result(bambu_command, reports):
+    light, client = bambu_command("light", *reports)
+
+    code = light.main(["on", "--wait", "15"])
+
+    assert client.stopped
+    assert code == 1
+
+
+@pytest.mark.parametrize(
     "instant, expected",
     [
         (datetime(2026, 4, 4, 15, 59, 59, tzinfo=timezone.utc), "2026-04-05 02:59:59 AEDT"),
@@ -151,3 +190,40 @@ def test_monitor_timestamp_uses_the_zone_at_the_instant(bambu_command, monkeypat
     monkeypatch.setattr(monitor, "datetime", clock)
 
     assert monitor.ts() == expected
+
+
+@pytest.mark.parametrize(
+    "initial, interval, transitions, limit, expected",
+    [
+        ("FAILED", "0", [(2, "FINISH")], 4, 1),
+        ("FINISH", "60", [(1, "RUNNING"), (2, "FINISH")], 4, 1),
+        ("FAILED", "0", [(2, "FINISH")], 8, 0),
+    ],
+    ids=["failure-time-is-not-finish-time", "restart-between-status-lines", "new-finish-held"],
+)
+def test_monitor_holds_the_current_terminal_state(
+    bambu_command, initial, interval, transitions, limit, expected
+):
+    monitor, client = bambu_command("monitor", {"print": {"gcode_state": initial}})
+    clock = monitor.time
+    start = clock.time()
+    pending = list(transitions)
+
+    def advance(seconds):
+        clock.sleep(seconds)
+        while pending and clock.time() - start >= pending[0][0]:
+            _, state = pending.pop(0)
+            client.on_message(
+                client, None,
+                SimpleNamespace(payload=json.dumps({"print": {"gcode_state": state}})),
+            )
+
+    monitor.time = SimpleNamespace(time=clock.time, sleep=advance)
+    result = monitor.main([
+        "--interval", interval, "--hold", "3", "--max-hours", str(limit / 3600),
+    ])
+
+    assert client.stopped
+    assert result == expected
+    if result == 0:
+        assert clock.time() - start >= transitions[-1][0] + 3

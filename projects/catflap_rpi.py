@@ -80,19 +80,20 @@ mirror_slot = Pos(cx - 23 - drop_r, cy, cz) * Rotation(X=90, Y=45, Z=0, ordering
     18, 18, box_w + 2 * drop_r
 )
 
-# Camera bore (tapered), inside rotate([0, 90, 0])
-camera_bore = Pos(cx, cy, cz) * Rot(0, 90, 0) * Pos(0, 0, -7.5) * Cone(
-    bottom_radius=10.5 / 2, top_radius=7.7 / 2, height=7
+# Camera cutters in the rotate([0, 90, 0]) frame. OpenSCAD's cylinder starts
+# at z = 0 and its cube sits on the minimum corner; Pos is that origin.
+_camera = Pos(cx, cy, cz) * Rot(0, 90, 0)
+camera_bore_local = Pos(0, 0, -7.5) * Cone(
+    bottom_radius=10.5 / 2, top_radius=7.7 / 2, height=7, align=CENTER_MIN
 )
-
-# Camera square recess, inside rotate([0, 90, 0])
-camera_sq = Pos(cx, cy, cz) * Rot(0, 90, 0) * Pos(0, 0, -3.5) * Box(9, 9, 1)
-
-# Screw holes for camera, inside rotate([0, 90, 0])
-camera_screws = Pos(cx, cy, cz) * Rot(0, 90, 0) * (
+camera_sq_local = Pos(0, 0, -3.5) * Box(9, 9, 1, align=MIN)
+camera_screws_local = (
     Pos(10.3, 0.75, -9) * Cylinder(radius=1.5 / 2, height=8, align=CENTER_MIN)
     + Pos(-10.3, 0.75, -9) * Cylinder(radius=1.5 / 2, height=8, align=CENTER_MIN)
 )
+camera_bore = _camera * camera_bore_local
+camera_sq = _camera * camera_sq_local
+camera_screws = _camera * camera_screws_local
 
 # Rectangular window — NOT inside the rotate([0, 90, 0]) block
 camera_window = Pos(cx - 17, cy, cz) * Box(14, 10.5, box_w + 2 * drop_r)
@@ -111,8 +112,9 @@ rj45 = Pos(box_l - wall / 2, rj45_y + rj45_w / 2, 7 + box_h / 2) * Box(wall, rj4
 
 result = built_up - mirror_slot - camera_bore - camera_sq - camera_screws - camera_window - usb1 - usb2 - rj45
 
-import export_part
+if __name__ == "__main__":
+    import export_part
 
-export_part.export_stl(result, "catflap-rpi.stl")
-export_part.export_step(result, "catflap-rpi.step")
-export_part.preview(result)
+    export_part.export_stl(result, "catflap-rpi.stl")
+    export_part.export_step(result, "catflap-rpi.step")
+    export_part.preview(result)

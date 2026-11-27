@@ -12,6 +12,7 @@ the reading's uncertainty refuses the export and writes nothing.
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 import tempfile
@@ -48,11 +49,46 @@ def export_all(out: Path, dovetail_log: Path, gauge_log: Path) -> None:
         reading = measure.measure_mate(mate["male_step"], mate["female_step"])
         (staged / "section.svg").write_text(section_svg.section_svg(reading))
         out.mkdir(parents=True, exist_ok=True)
-        for path in staged.iterdir():
+        _install_staged(staged, out)
+
+
+def _install_staged(staged: Path, out: Path) -> None:
+    """Publish every staged file, or put the previous generation back.
+
+    An existing destination is backed up when is_file() is true, the same
+    test the previous publish used before copying its mode. Anything else
+    is replaced without a backup, as before.
+    """
+    backups: list[tuple[Path, Path]] = []
+    published_new: list[Path] = []
+    try:
+        for path in list(staged.iterdir()):
             destination = out / path.name
+            replaced = False
             if destination.is_file():
                 shutil.copymode(destination, path)
+                fd, backup_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=out)
+                os.close(fd)
+                backup = Path(backup_name)
+                try:
+                    destination.replace(backup)
+                except Exception:
+                    backup.unlink(missing_ok=True)
+                    raise
+                backups.append((backup, destination))
+                replaced = True
             path.replace(destination)
+            if not replaced:
+                published_new.append(destination)
+    except Exception:
+        for destination in published_new:
+            destination.unlink(missing_ok=True)
+        for backup, destination in backups:
+            if backup.exists():
+                backup.replace(destination)
+        raise
+    for backup, _destination in backups:
+        backup.unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:

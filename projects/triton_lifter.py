@@ -186,37 +186,60 @@ m = 3 / 2       # modulus
 w = 20 / 2      # tooth width
 b = 0.5 / 2     # bore
 
-gear = bevel_gear(
-    modul=m,
-    tooth_number=20,
-    partial_cone_angle=45,
-    tooth_width=w,
-    bore=b,
-)
 
-MOUNT = Pos(0, 0, -2.7) * Cylinder(
-    radius=14.95 / 2, height=3, align=(Align.CENTER, Align.CENTER, Align.MIN)
-)
+def hex_driver_socket():
+    """Hex pocket. 10 mm is across the flats, the same nominal as the round socket.
 
-blank = (gear + MOUNT).solid()
+    0.2 mm is the clearance written beside that 10. RegularPolygon takes the
+    vertex radius, and a hexagon's across-flats width is sqrt(3) times that
+    radius. Subtracting the clearance from the diagonal instead left a
+    9.827 mm flat, which a 10 mm hex does not enter.
+    """
+    across_flats = 10 + 0.2
+    return Pos(0, 0, -3) * extrude(
+        Plane.XY * RegularPolygon(radius=across_flats / sqrt(3), side_count=6),
+        amount=24,
+    )
 
-hex_socket = Pos(0, 0, -3) * extrude(
-    Plane.XY * RegularPolygon(radius=(10 * (2 / sqrt(3)) - 0.2) / 2, side_count=6),
-    amount=24,
-)
-round_socket = Pos(0, 0, -3) * Cylinder(
-    radius=(10 + 0.4) / 2, height=24, align=(Align.CENTER, Align.CENTER, Align.MIN)
-)
 
-result = Compound(
-    children=[
-        (blank - hex_socket).solid(),
-        Pos(3.5 * w, 0, 0) * (blank - round_socket).solid(),
-    ]
-)
+def round_driver_socket():
+    """Round pocket. The 10 mm is the driver diameter; 0.4 mm is clearance."""
+    return Pos(0, 0, -3) * Cylinder(
+        radius=(10 + 0.4) / 2, height=24, align=(Align.CENTER, Align.CENTER, Align.MIN)
+    )
 
-import export_part
 
-export_part.export_stl(result, "triton-lifter.stl")
-export_part.export_step(result, "triton-lifter.step")
-export_part.preview(result)
+def _assemble():
+    gear = bevel_gear(
+        modul=m,
+        tooth_number=20,
+        partial_cone_angle=45,
+        tooth_width=w,
+        bore=b,
+    )
+
+    mount = Pos(0, 0, -2.7) * Cylinder(
+        radius=14.95 / 2, height=3, align=(Align.CENTER, Align.CENTER, Align.MIN)
+    )
+
+    blank = (gear + mount).solid()
+    hex_socket = hex_driver_socket()
+    round_socket = round_driver_socket()
+
+    result = Compound(
+        children=[
+            (blank - hex_socket).solid(),
+            Pos(3.5 * w, 0, 0) * (blank - round_socket).solid(),
+        ]
+    )
+
+    import export_part
+
+    export_part.export_stl(result, "triton-lifter.stl")
+    export_part.export_step(result, "triton-lifter.step")
+    export_part.preview(result)
+    return result
+
+
+if __name__ == "__main__":
+    _assemble()

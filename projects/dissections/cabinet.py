@@ -606,8 +606,10 @@ def _scale(ring, side):
 def tiles_fit(dissection: dict, kerf_mm: float, side_mm: float) -> bool:
     """Kerfed tile of every piece lies inside both arrangement outlines.
 
-    Containment is a ray cast, so a reflex pocket is allowed. The
-    haberdasher keeps its own convex check.
+    Every vertex and every edge must lie inside. A vertex test alone
+    accepts a tile that crosses a reflex pocket. `_covers` splits each
+    edge at the outline and tests the pieces. The haberdasher keeps its
+    own convex check.
     """
     outlines = [_scale(item["outline"], side_mm) for item in dissection["arrangements"]]
     for piece in dissection["pieces"]:
@@ -623,6 +625,10 @@ def tiles_fit(dissection: dict, kerf_mm: float, side_mm: float) -> bool:
                     return False
                 if _edge_distance(outline, x, y) < kerf_mm * 0.98:
                     return False
+            # Vertices inside a reflex pocket do not put the edges inside.
+            # _covers splits every edge at the outline and tests each piece.
+            if not _covers(outline, tile):
+                return False
     return True
 
 

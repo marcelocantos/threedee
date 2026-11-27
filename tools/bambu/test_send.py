@@ -55,3 +55,26 @@ def test_offline_zip_check_chooses_plate_one(tmp_path, plate_one_has_load):
 
     assert completed.returncode == (0 if plate_one_has_load else 1), completed.stderr
     assert ("found" if plate_one_has_load else "MISSING") + " M620 S0A in plate gcode" in completed.stdout
+
+
+def test_offline_zip_check_ignores_a_lookalike_plate_name(tmp_path):
+    path = tmp_path / "lookalike.gcode.3mf"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("Metadata/not_plate_1.gcode", "M620 S0A\n")
+        archive.writestr("Metadata/plate_1.gcode", "G90\n; no load\n")
+
+    completed = _check(path)
+
+    assert completed.returncode == 1, completed.stdout
+    assert "MISSING M620 S0A in plate gcode" in completed.stdout
+
+
+def test_offline_zip_check_fails_when_plate_one_is_absent(tmp_path):
+    path = tmp_path / "other-plate.gcode.3mf"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("Metadata/plate_2.gcode", "M620 S0A\n")
+
+    completed = _check(path)
+
+    assert completed.returncode == 1
+    assert "no Metadata/plate_1.gcode" in completed.stderr

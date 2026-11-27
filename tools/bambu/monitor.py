@@ -52,6 +52,7 @@ def main(argv=None) -> int:
         return 1
 
     got = {}
+    terminal = None
 
     def line() -> str:
         ams = got.get("ams") or {}
@@ -81,9 +82,15 @@ def main(argv=None) -> int:
         )
 
     def on_message(client, userdata, message):
+        nonlocal terminal
         payload = json.loads(message.payload)
         pr = payload.get("print") or {}
         if pr:
+            state = pr.get("gcode_state", got.get("gcode_state"))
+            if state != got.get("gcode_state"):
+                # Time belongs to this state, not an earlier terminal state.
+                # Track every report, including transitions between log lines.
+                terminal = (state, time.time()) if state in TERMINAL else None
             got.update(pr)
 
     def on_disconnect(client, userdata, rc, properties=None, reason=None):
@@ -101,7 +108,6 @@ def main(argv=None) -> int:
 
     start = time.time()
     last_periodic = 0.0
-    seen_terminal_at = None
     write(f"{ts()} monitor started")
     try:
         while time.time() - start < args.max_hours * 3600:
@@ -109,18 +115,15 @@ def main(argv=None) -> int:
             if now - last_periodic >= args.interval and got:
                 write(line())
                 last_periodic = now
-                state = got.get("gcode_state")
                 hms = got.get("hms")
                 if hms:
                     write(f"{ts()} HMS_PRESENT {hms}")
-                if state in TERMINAL:
-                    if seen_terminal_at is None:
-                        seen_terminal_at = now
-                    elif now - seen_terminal_at >= args.hold:
-                        write(f"{ts()} terminal state {state} held; exiting")
-                        return 1 if state == "FAILED" else 0
-                else:
-                    seen_terminal_at = None
+            held = terminal
+            if held is not None:
+                state, seen_terminal_at = held
+                if now - seen_terminal_at >= args.hold:
+                    write(f"{ts()} terminal state {state} held; exiting")
+                    return 1 if state == "FAILED" else 0
             if now - start > 30 and not got and int(now - start) % 30 == 0:
                 client.publish(
                     f"device/{SERIAL}/request",
@@ -133,7 +136,8 @@ def main(argv=None) -> int:
     finally:
         client.loop_stop()
         write(f"{ts()} monitor stopped")
-    return 0
+    # Reaching the deadline is not a confirmed, held FINISH.
+    return 1
 
 
 if __name__ == "__main__":

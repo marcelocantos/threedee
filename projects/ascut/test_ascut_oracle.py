@@ -25,6 +25,7 @@ import sympy as sp
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import ascut  # noqa: E402
 import dovetail  # noqa: E402
 import gauge  # noqa: E402
 import log as logmod  # noqa: E402
@@ -228,7 +229,9 @@ def test_svg_dimensions_come_from_the_measurement_it_is_given():
         "male_tip_mm": 12.0,
         "section_xy": [],
     }
-    drawn = section_svg.read_dimensions(section_svg.section_svg(fake))
+    svg = section_svg.section_svg(fake)
+    assert "<polyline" not in svg
+    drawn = section_svg.read_dimensions(svg)
     assert drawn["flank-angle"] == 15.0
     assert drawn["flank-gap"] == 1.25
 
@@ -373,6 +376,67 @@ def test_valid_signed_slopes_match_the_exact_male_volume():
         expected = length * (base * (neck + 2 * shoulder) + neck * depth + slope * depth**2)
         # 1e-7 mm³ covers CAD integration and trig roundoff at this volume.
         assert male.volume == pytest.approx(float(expected), rel=0, abs=1e-7), slope
+
+
+@pytest.mark.parametrize("failed_name", ["male.step", "female.step", "gauge.step", "section.svg"])
+def test_publish_rolls_back_when_a_later_replace_fails(tmp_path, monkeypatch, failed_name):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "male.step").write_text("old-a")
+    (out / "female.step").write_text("old-b")
+    (out / "notes.txt").write_text("keep")
+    staged_root = {}
+
+    def export_mate(part, staged):
+        staged = Path(staged)
+        staged_root["path"] = staged
+        (staged / "male.step").write_text("new-a")
+        (staged / "female.step").write_text("new-b")
+        return {"male_step": staged / "male.step", "female_step": staged / "female.step"}
+
+    monkeypatch.setattr(ascut.logmod, "load", lambda path: {})
+    monkeypatch.setattr(ascut.dovetail, "spec_from_log", lambda part: {})
+    monkeypatch.setattr(ascut.gauge, "spec_from_log", lambda part: {})
+    monkeypatch.setattr(ascut.dovetail, "export_mate", export_mate)
+    monkeypatch.setattr(ascut.gauge, "export_gauge", lambda part, staged: (Path(staged) / "gauge.step").write_text("new-g"))
+    monkeypatch.setattr(ascut.measure, "measure_mate", lambda male, female: {})
+    monkeypatch.setattr(ascut.section_svg, "section_svg", lambda reading: "<svg/>")
+
+    real_replace = Path.replace
+
+    def flaky_replace(self, target):
+        staged = staged_root.get("path")
+        if staged is not None and self.parent == staged and self.name == failed_name:
+            raise OSError("disk full mid-publish")
+        return real_replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", flaky_replace)
+
+    with pytest.raises(OSError, match="disk full mid-publish"):
+        ascut.export_all(out, tmp_path / "dovetail.json", tmp_path / "gauge.json")
+
+    assert (out / "male.step").read_text() == "old-a"
+    assert (out / "female.step").read_text() == "old-b"
+    assert (out / "notes.txt").read_text() == "keep"
+    assert sorted(path.name for path in out.iterdir()) == ["female.step", "male.step", "notes.txt"]
+
+
+def test_section_drawing_closes_the_measured_profile():
+    points = [[0, 0], [0, 2], [4, 2], [4, 0]]
+    fake = {
+        "male_angle_deg": 15.0,
+        "flank_gap_mm": 1.25,
+        "tip_gap_mm": 0.5,
+        "datum_gap_mm": 0.0,
+        "male_neck_mm": 10.0,
+        "male_tip_mm": 12.0,
+        "section_xy": points,
+    }
+    svg = section_svg.section_svg(fake)
+    drawn = svg.split('points="', 1)[1].split('"', 1)[0].split()
+    assert len(drawn) == 5
+    assert drawn[0] == drawn[-1]
+    assert section_svg.read_dimensions(svg)["flank-angle"] == 15.0
 
 
 def test_fourteen_point_two_six_is_the_band_edge():

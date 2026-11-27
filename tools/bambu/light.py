@@ -46,7 +46,7 @@ def main(argv=None) -> int:
     def on_message(client, userdata, message):
         payload = json.loads(message.payload)
         sysm = payload.get("system") or {}
-        if sysm.get("command") == "ledctrl" or "result" in sysm:
+        if sysm.get("command") == "ledctrl" and sysm.get("result") is not None:
             print(
                 "ACK",
                 {k: sysm.get(k) for k in ("command", "result", "reason", "sequence_id", "err_code")},
@@ -69,8 +69,7 @@ def main(argv=None) -> int:
     finally:
         client.loop_stop()
     print("done", flush=True)
-    result = ack.get("result")
-    if not ack or (result is not None and str(result).lower() != "success"):
+    if str(ack.get("result", "")).lower() != "success":
         return 1
     return 0
 

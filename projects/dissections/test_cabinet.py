@@ -288,5 +288,30 @@ class CabinetTests(unittest.TestCase):
             self.assertFalse(cabinet.tiles_fit(item, 12.0, spec["side_mm"]))
 
 
+class TilesFitEdgeTests(unittest.TestCase):
+    def test_tiles_fit_rejects_an_edge_that_leaves_a_concave_pocket(self):
+        # Vertices of the inset tile sit in the pocket. The right edge crosses the notch.
+        outline = [(0, 0), (10, 0), (10, 3), (4, 3), (4, 6), (10, 6), (10, 10), (0, 10)]
+        crossing = [(1, 1), (8, 1), (8, 9), (1, 9)]
+        inside = [(1, 1), (3, 1), (3, 9), (1, 9)]
+        dissection = {
+            "arrangements": [{"outline": outline}, {"outline": outline}],
+            "pieces": [{"id": "crosser", "start": crossing, "end": crossing}],
+        }
+        self.assertFalse(cabinet.tiles_fit(dissection, 0.35, 1.0))
+        dissection["pieces"][0]["start"] = inside
+        dissection["pieces"][0]["end"] = inside
+        self.assertTrue(cabinet.tiles_fit(dissection, 0.35, 1.0))
+
+        # The notch is not at the edge midpoint, so one sample of the whole edge would miss it.
+        bitten = [(0, 0), (10, 0), (10, 1), (8, 1), (8, 1.5), (10, 1.5), (10, 10), (0, 10)]
+        edge = [(1, 0.2), (9, 0.2), (9, 9), (1, 9)]
+        bitten_doc = {
+            "arrangements": [{"outline": bitten}, {"outline": bitten}],
+            "pieces": [{"id": "crosser", "start": edge, "end": edge}],
+        }
+        self.assertFalse(cabinet.tiles_fit(bitten_doc, 0.0, 1.0))
+
+
 if __name__ == "__main__":
     unittest.main()
