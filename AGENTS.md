@@ -1,115 +1,216 @@
-# threedee
+# Agent instructions
 
-Parametric 3D parts for 3D printing, built with
-[build123d](https://github.com/gumyr/build123d) (Python).
+This is Marcelo Cantos's `threedee` repo: CAD and print tooling for parts
+he designs and prints on a Bambu Lab X1 Carbon. Threedee (Grok Bot) owns
+the checkout. Other agents should be able to pick it up from this file
+and the documents it links.
 
-This is the shared instruction file. `CLAUDE.md` points here.
+Work in this checkout on Colossus. Do not commit, push, or start a print
+without Marcelo's explicit yes. Do not edit `bullseye.yaml` by hand.
+
+## How a part gets made
+
+1. Measure or ask. Tag every dimension with its source (see
+   [Giving dimensions a source](#giving-dimensions-a-source)).
+2. Build a parametric model. Settings live at the top of the script, with
+   real physical ranges and meaningful defaults, expressed from the user's
+   point of view (a jaw opening in degrees, a length in millimetres) rather
+   than from an implementation detail.
+3. Review with Marcelo in Orthograph **by default**. Push a moving,
+   jointed model he can orbit, drag, and sketch on; also show still
+   previews (assembly, cross-section, print orientation, and a swing check
+   if anything moves). Details: [docs/orthograph.md](docs/orthograph.md).
+4. Wait for his yes on the design.
+5. Slice in Bambu Studio only, on this machine, with the profile agreed
+   for that part. How the CLI and presets are driven:
+   [docs/printing.md](docs/printing.md) and
+   [docs/bambu-tools.md](docs/bambu-tools.md).
+6. Upload the `.gcode.3mf` over FTPS, then run `tools/bambu/send.py --check`.
+7. Start the print only after a further explicit yes. Never treat a
+   slice, an upload, or a passing `--check` as permission to print.
+8. After the print, photograph the part (`tools/bambu/snap.py`) and fold
+   what you learn back into the model and the project README.
+
+## Orthograph
+
+Design review happens in Orthograph. That is not a nice-to-have: Marcelo
+orbits the model on his tablet, drags joints, and draws on the surface,
+and those strokes have been the actual design input (the crocodile-clip
+tooth flare, plan-view nose, and front-face ramp all started as pad
+sketches on a placed model). Still PNG previews help, but they do not
+replace a live space.
+
+The connector is the `user-orthograph-tailnet` MCP, talking to the
+Orthograph daemon on this machine over the tailnet. The crocodile-clip
+work lives in document `01M73G6MAMAZ5X5VMMK5XBF655` (title
+`orthograph · 2026-11-11`). That document is **not** always the open one;
+open it before you finalize a placement. Stage meshes under
+`~/.orthograph/files/` and place them with `orthograph_place_model`
+(draft, then parameters and views, then finalize). There are no
+checked-in wrapper scripts: you call the MCP tools directly.
+
+Do not modify Orthograph itself. If a capability is missing, open a
+request with `orthograph_request`. Full conventions, worked clip
+examples, slider rules, and current limits:
+[docs/orthograph.md](docs/orthograph.md).
+
+## Printer
+
+The printer is a Bambu Lab X1 Carbon, LAN Only, at `192.168.1.138`,
+0.4 mm nozzle (since 2 November 2026), 256 mm square bed, textured PEI,
+AMS tray 0 = slot 1. The access code lives in Bambu Studio's config on
+this machine and is read at runtime. Never print, echo, hard-code, or
+commit it.
+
+The usual starting profile in this repo is `0.20mm Standard @BBL X1C`.
+High-detail or living-hinge work, including the crocodile clip, uses
+`0.16mm High Quality @BBL X1C` plus designer overrides. Both are
+described in [docs/printing.md](docs/printing.md).
 
 ## Structure
 
-- `projects/` — Part designs, command-line generators, and project tests
-- `projects/trolley-key/` — Shopping trolley coin substitute (ring hook), with source, README and local exports
-- `projects/scale-rails/` — One-piece under-shelf cradle (two rails joined by a back wall) for the Soehnle kitchen scale, with source, README and local exports
-- `projects/puzzle-tray/` — Tray for a 3 × 3 wooden picture-cube puzzle (replaces its cardboard box), with source, README and local exports
-- `projects/express-1m2-stand/` — Open lattice stand holding an OWC Express 1M2 SSD upright on its long edge, fins vertical, 10 mm off the table, with source, README and local exports
-- `projects/mixer-stand/` — Upright nose-down stand for a Braun MultiQuick stick-blender motor body: 45° cone seat for the coupling tip, loose guide sleeve round the wide ring, 140 mm round base, with source, README and local exports
-- `projects/ascut/` — Measurement-driven dovetail mate and calibrated thickness gauge
-- `projects/haberdasher/` and `projects/dissections/` — Printable dissection trays and tiles with exact geometry tests
-- `export/` — Build output (STL + STEP), gitignored
-- `tools/bambu/` — Local LAN tools for the Bambu X1 Carbon (preset flattening, FTPS upload, MQTT print/status, camera stills). Credentials are read from Bambu Studio at runtime; see `tools/bambu/README.md`.
-- `bullseye.yaml` — Convergence targets (edit via the bullseye tools, not by hand)
+- `projects/` — One generator script per part, named after the part
+  (`starlock_holders.py`, `triton_lifter.py`, and the others).
+- `projects/crocodile-clip/` — Crazy Crocodile Clip: official jaws plus
+  a hinge-centred thumb-release (v3.8, printed and approved) and a
+  parametric elongated variant (`crocodile_clip_long.py`). See that
+  folder's [README](projects/crocodile-clip/README.md).
+- `projects/export_part/` — Shared `export_stl`, `export_step`, and
+  `preview`. Individual projects keep their own geometry.
+- `tools/bambu/` — LAN tools for the X1 Carbon (flatten, send, status,
+  monitor, camera snap, light, FTPS). See
+  [docs/bambu-tools.md](docs/bambu-tools.md) and
+  [tools/bambu/README.md](tools/bambu/README.md).
+- `tools/geometry_record.py` — STEP and STL identity of the Makefile
+  parts. See [docs/libraries.md](docs/libraries.md).
+- `docs/` — Geometry baseline and after-change identity records, review
+  notes, and the operating guides this file points to
+  (`orthograph.md`, `printing.md`, `bambu-tools.md`, `libraries.md`).
+- `hygiene.yaml`, `bullseye.yaml` — Check config. `hygiene.yaml` may be
+  edited directly; `bullseye.yaml` may not (use the Bullseye MCP or CLI:
+  open, query, commit).
+- `Makefile` — `make` builds every listed part (or `make starlock_holders`).
+  Needs `uv sync` first.
 
-## Build
+There is no in-repo kinematics library, and no checked-in Orthograph
+push script.
 
-The CAD kernel is the pinned `build123d` release in `pyproject.toml`
-(`uv.lock` pins the transitive set). `make` runs it with
-`uv run --frozen --offline` from the worktree `.venv`, not from a
-global interpreter.
+## Build and Python environments
 
-```bash
-uv sync     # Create .venv and install the lockfile
-make        # Build the default part set to its export/ directories
-make clean  # Remove the default build outputs
+CAD work goes through `uv` and the worktree `.venv`:
+
+```sh
+uv sync
+make                  # or: make starlock_holders
+uv run --frozen --offline python projects/crocodile-clip/crocodile_clip_long.py
 ```
+
+That environment pins `build123d` 0.13.0, plus `numpy`, `manifold3d`,
+and OCP. It does **not** include `paho-mqtt` (needed by the Bambu MQTT
+tools) or `trimesh`.
+
+Interactive `python` on this machine is often `~/.py/bin/python`, a
+separate interpreter with `paho-mqtt`, `trimesh`, `build123d`, and
+`manifold3d`. If `VIRTUAL_ENV` points at `~/.py`, `uv run` warns and
+still uses `.venv` unless you pass `--active`. Use `uv run --frozen
+--offline` for anything the Makefile would build. Use an interpreter
+that has `paho-mqtt` (typically `~/.py/bin/python`) for
+`tools/bambu/send.py`, `status.py`, `monitor.py`, and `light.py`, or
+install `tools/bambu/requirements.txt` (`paho-mqtt>=2.0`) into the
+environment you actually run those scripts from. Do not silently add
+`paho-mqtt` to the project's `pyproject.toml`.
+
+More on libraries, the `geometry_record` parts list, and this split:
+[docs/libraries.md](docs/libraries.md).
 
 ## Conventions
 
-- Part generators can run as scripts and export STL and STEP
-- The default Make targets share STL, STEP and viewer calls through `projects/export_part/`
-- Use build123d's algebra API (operators `+`, `-`, `&`) for combining solids
-- No epsilon hacks — BREP handles coincident faces correctly
-- File names use underscores in Python, hyphens in exports
+- Prefer the [build123d](https://build123d.readthedocs.io/) algebra API
+  (`Part + Part`, `Part - Part`, `Part & Part`,
+  `fillet(shape.edges(), radius=…)`). The builder API is available when a
+  feature is awkward in algebra alone (certain holes, a workplane stack,
+  loc-plane sweeping).
+- Almost never use an epsilon. If a boolean needs a 0.001 mm "nudge" or a
+  `max(current, 0.001)` floor, the model is the bug — fix the construction
+  so the operation is exact.
+- Filenames: underscores in Python (PEP 8), hyphens in exported artifacts
+  (`rotary_bearing.py` → `export/rotary-bearing.stl`).
+- Geometry is driven by named constants: line widths, layer heights, and
+  fit clearances. Derive further dimensions from those. A "2 mm wall" is
+  `2 * LINE_WIDTH` (or whatever the real multiple is), not a magic 2.
+- Print-in-place moving parts and press-fits get a coupon print and a
+  measurement before the full part is committed to a fit.
 
 ## Designing for the printer
 
-Parts are printed on the Bambu X1 Carbon with a 0.4 mm nozzle, normally at
-0.2 mm layers. What is drawn is not what comes off the bed, so every design
-accounts for the printer in its source, not in the slicer and not by luck.
+The parts in this repo are meant to be printed, usually in PLA on a
+0.4 mm nozzle. Treat `0.20mm Standard @BBL X1C` as the default starting
+profile (it is also what `tools/bambu/flatten.py` emits if you omit
+`--process`). Use `0.16mm High Quality @BBL X1C` plus documented
+designer overrides when the part needs it — the crocodile clip does.
 
-- **Name the printer and the clearances.** Give the source a `line`
-  (0.42 mm outer-wall width) and a `layer` constant and a short list of
-  named clearances. No bare `0.3` inside the geometry.
-- **Walls are whole lines.** Size walls, ribs, tongues and skirts as a whole
-  number of lines, and at least two lines (0.84 mm) for anything that
-  carries load or flexes.
-- **Heights are whole layers.** The same for floors, roofs, thin skins and
-  steps in z.
-- **Clearances are drawn per side, by kind of fit.** Start from: 0.2 mm
-  snug against a part measured with calipers, 0.15 mm for one printed face
-  sliding on another, 0.2 mm radial for a peg in a hole, 0.4 mm where the
-  mating part's size or position is not measured. A cavity or hole prints
-  up to 0.1 mm a side smaller than drawn, and the first layers on the bed
-  spread wider still, so keep close fits off the bed or give them more.
-- **A fit is untested until a coupon has printed.** These numbers are
-  starting values. Before printing a part whose fit matters, print a small
-  coupon that has the real fit features (a slice of the pocket, a peg, a
-  length of the joint), try it on the real object, and write the result in
-  the project README. Change the constants from what the coupon shows.
-- **Say how it prints.** Record the print orientation and whether it needs
-  supports, and check both against the geometry.
-- **Report it.** When presenting a design, say which clearances it uses and
-  whether they have been tested.
+- Walls are whole numbers of lines, at least two (one outline plus one
+  inner wall), unless a single-wall skin is a deliberate, named
+  exception.
+- Heights are whole numbers of layers.
+- Clearances are named by the kind of fit, not copied as raw millimetres
+  from a previous part.
+- Prefer a snap-off anchor leaf at a thin extremity over a brim when the
+  first-layer footprint is the problem (proven on crocodile-clip v3.3).
+  See [docs/printing.md](docs/printing.md) for the rest of the print
+  lessons.
+- If anything articulates, run a swing (and latch) check through the
+  full motion and show it, in Orthograph and in stills, before slicing.
 
-## Dimensions of the things a part must fit
+## Giving dimensions a source
 
-- **Look before asking.** Before asking the owner to measure anything, use
-  what already exists: photos already in the conversation (silkscreen is
-  readable, and positions scale from a known pitch such as 2.54 mm header
-  pads), the manufacturer's board files (Eagle and KiCad files give exact
-  pad and hole positions and the netlist), dimension drawings and
-  datasheets. Ask only for what those cannot settle, and say why it
-  matters.
-- **Every dimension carries its source** in the code: `MEASURED`, `DESIGN`
-  (manufacturer's design file), `DRAWING`, `PHOTO` or `ESTIMATE`. An
-  estimate that a fit depends on stays listed in the project README until
-  it is measured.
-- **Cross-check published STEP models.** They are the weakest source. In
-  `(removed)`, values read from them had two buttons and an LED on
-  the wrong side of the board and the mounting holes 1.25 mm out; the
-  owner's photo and Adafruit's board file corrected both.
-- **Read the netlist too** when the part houses electronics. The same
-  check found a reset line that would have been left floating.
+Every number that describes the physical world has a source, written
+next to the constant (or in a short block above a group of them):
 
-## Porting from OpenSCAD
+- `MEASURED` — taken off a real object, with the instrument and the date
+  if they are known.
+- `DESIGN` — a choice we made, not a measurement (a clearance, a preferred
+  wall, a fillet we picked).
+- `DRAWING` — read from a manufacturer drawing or datasheet, with a
+  reference.
+- `PHOTO` — taken from a photograph or a screenshot, with low confidence
+  unless corroborated.
+- `ESTIMATE` — a guess, to be replaced.
 
-Every defect in the 2026-09 port audit came from one of these:
+Do not leave a bare `12.0` when you know it was measured on the official
+jaw, or when it was a design clearance. If two sources disagree, record
+both and say which one the model uses.
 
-- `Cylinder`, `Cone`, `Box` are centred on all axes; OpenSCAD `cylinder`
-  is base-aligned and `cube` corner-aligned. Use
-  `align=(Align.CENTER, Align.CENTER, Align.MIN)` for cylinders and cones,
-  `align=(Align.MIN,)*3` for cubes. Never pass a bare scalar `Align.MIN`:
-  it applies to all three axes and slides a cylinder off its own axis.
-- No `BuildPart`. `Pos(...) * Shape(...)` inside a builder adds the
-  unlocated copy and discards the located one.
-- `minkowski` with a sphere is an outward `offset(kind=Kind.ARC)`, not a
-  `fillet`. BOSL2 `rounding=` is a fillet.
-- `rotate([a, b, c])` is extrinsic: `Rotation(X=a, Y=b, Z=c,
-  ordering=Extrinsic.XYZ)` when more than one angle is nonzero.
-- `cylinder($fn=N)` with small N is a deliberate polygon (first vertex on
-  +x); port it as `RegularPolygon`, not a circle.
-- `Polygon` points must be counterclockwise; clockwise gives a reversed
-  face that never fuses with its neighbours.
+## OpenSCAD porting
 
-## Delivery
+When translating an OpenSCAD model into build123d:
 
-Pushed to master.
+- OpenSCAD's `cube(s, center=true)` and `cylinder` defaults do not match
+  build123d's. Recentre explicitly.
+- `$fn` fragments become a `Circle` or `Cylinder` with an explicit
+  `align` and, if needed, a tessellation count. Do not rely on a global
+  fragment setting.
+- `hull()` and `minkowski()` have no cheap one-liner. Rebuild the
+  intended shape (often a `make_hull` of known vertices, or an offset
+  plus extrusion) rather than hoping a boolean approximates it.
+- Colors in OpenSCAD are debugging, not geometry. Drop them unless the
+  export needs a painted 3MF for Orthograph.
+
+## Approval and delivery
+
+- Never start a print, commit, or push without an explicit yes for that
+  action. A yes to slice is not a yes to print. A yes to print is not a
+  yes to commit.
+- Do not edit `bullseye.yaml` by hand. Use the Bullseye tools, which
+  keep `content_hash` consistent.
+- The default branch is `master`. Leave uncommitted work uncommitted
+  until asked.
+- Do not commit official third-party models that the project README
+  marks as personal-print only (the Crazy Crocodile Clip official 3MF
+  is one).
+- 3MF project files used for slicing come from Bambu Studio. A Python
+  "printed" 3MF for Orthograph is a visualization, not a slicer project.
+
+`AGENTS.md` and `agents.md` are the same file (a hard link). `CLAUDE.md`
+points here and states the Gates (`@AGENTS.md`, build with `make` after
+`uv sync`, profile `base`, `pr-workflow: skip`).
