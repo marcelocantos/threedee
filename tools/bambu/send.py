@@ -178,8 +178,11 @@ def main(argv=None) -> int:
                 for k in ("command", "result", "reason", "sequence_id", "err_code", "error_code")
                 if k in pr
             }
-            print("ACK", info, flush=True)
-            ack.update(pr)
+            if pr.get("command") == "project_file":
+                # Only the reply to project_file says whether the print started. The
+                # warm-up's gcode_line replies also carry result=SUCCESS (28 Nov 2026).
+                print("ACK", info, flush=True)
+                ack.update(pr)
         keys = [
             "gcode_state", "subtask_name", "mc_print_stage", "stg_cur", "mc_percent",
             "layer_num", "total_layer_num", "mc_remaining_time", "print_error", "hms",
@@ -231,6 +234,10 @@ def main(argv=None) -> int:
         warm = protocols.soak(protocol, lambda: chamber["now"], set_bed, time.sleep, log)
         if not warm:
             print(f"refusing to send: the chamber is not warm enough for {protocol.material}", file=sys.stderr)
+            return 1
+        warmed = protocols.warm_plate(protocol, lambda: report.get("bed_temper"), set_bed, time.sleep, log)
+        if not warmed:
+            print(f"refusing to send: the bed did not warm up for {protocol.material}", file=sys.stderr)
             return 1
 
         started.append(True)

@@ -171,3 +171,29 @@ def test_flatten_applies_the_protocol_to_the_process(tmp_path):
     assert completed.returncode == 0, completed.stderr
     process = json.loads((out / "process.json").read_text())
     assert {k: process[k] for k in ("brim_type", "brim_width")} == {"brim_type": "outer_only", "brim_width": "5"}
+
+
+def _warm(readings, protocol=None):
+    readings = iter(readings)
+    bed, log, slept = [], [], []
+    result = protocols.warm_plate(
+        protocol or protocols.PROTOCOLS["PLA"], lambda: next(readings), bed.append, slept.append, log.append
+    )
+    return result, bed, sum(slept)
+
+
+def test_pla_warms_the_plate_and_holds_it():
+    result, bed, slept = _warm([25.0, 40.0, 53.0])
+    assert result is True
+    assert bed == [55]
+    assert slept == 2 * 15 + 5 * 60
+
+
+def test_warm_plate_gives_up_when_the_bed_does_not_heat():
+    result, bed, _ = _warm([25.0] * 1000)
+    assert result is False
+    assert bed == [55, 0]
+
+
+def test_warm_plate_is_skipped_without_a_warm_bed():
+    assert _warm([], protocols.PROTOCOLS["ASA"]) == (True, [], 0)

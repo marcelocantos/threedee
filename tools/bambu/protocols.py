@@ -40,6 +40,11 @@ class Protocol:
     min_chamber: float | None = None
     soak_bed: int | None = None
     soak_minutes: int = 0
+    # Before the print starts, send.py heats the bed to warm_bed and holds it there
+    # for warm_minutes, so the whole plate is at temperature, not only the middle
+    # the bed's sensor reads.
+    warm_bed: int | None = None
+    warm_minutes: int = 0
     # What no sensor reports: each key must be passed to send.py as --confirm KEY,
     # and only after Marcelo has said it is so.
     confirm: dict = field(default_factory=dict)
@@ -50,6 +55,10 @@ PROTOCOLS = {
         material="PLA",
         proven=True,
         why="Prints in a cold chamber on a clean textured plate; the mixer stand and the crocodile clip did.",
+        # The owner's request after the a removed project housing, 28 Nov 2026: no brim on
+        # small PLA parts, but give the plate time to warm through first.
+        warm_bed=55,
+        warm_minutes=5,
         confirm=PLATE_CLEAR,
     ),
     "ASA": Protocol(
@@ -197,3 +206,32 @@ def soak(protocol: Protocol, read_chamber, set_bed, sleep, log, poll_seconds=30)
     set_bed(0)
     log(f"chamber did not reach {protocol.min_chamber:.0f} C in {protocol.soak_minutes} minutes: bed turned off")
     return False
+
+
+def warm_plate(protocol: Protocol, read_bed, set_bed, sleep, log, poll_seconds=15, reach_minutes=10) -> bool:
+    """Heat the bed to the protocol's warm_bed and hold it there for warm_minutes.
+    True when that is done. If the bed does not reach temperature within
+    reach_minutes, it is turned off again and the result is False."""
+    if protocol.warm_bed is None or protocol.warm_minutes <= 0:
+        return True
+    target = protocol.warm_bed
+    log(f"warming the plate: bed to {target} C, then {protocol.warm_minutes} minutes there")
+    set_bed(target)
+    waited = 0
+    while True:
+        now = read_bed()
+        if now is not None and now >= target - 2:
+            break
+        if waited >= reach_minutes * 60:
+            set_bed(0)
+            log(f"bed did not reach {target} C in {reach_minutes} minutes ({now} C): bed turned off")
+            return False
+        sleep(poll_seconds)
+        waited += poll_seconds
+    log(f"bed at {now:.0f} C after {waited // 60} min; holding {protocol.warm_minutes} minutes")
+    held = 0
+    while held < protocol.warm_minutes * 60:
+        sleep(poll_seconds)
+        held += poll_seconds
+    log("plate warmed through")
+    return True

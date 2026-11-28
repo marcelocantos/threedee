@@ -121,7 +121,7 @@ under it. `--force` does not skip a protocol.
 
 | Material | State | Slice | Chamber | To confirm |
 | --- | --- | --- | --- | --- |
-| PLA | Proven | Nothing extra | No minimum | `plate-clear` |
+| PLA | Proven | Nothing extra | No minimum; the bed is held at 55 °C for 5 minutes before the start, so the plate warms through | `plate-clear` |
 | ASA | Provisional | 5 mm outer brim on every part | 45 °C, warmed with the bed at 100 °C for up to 60 minutes | `plate-clear`, `plate-washed`, `enclosure-closed`, `spool-dry` |
 
 The ASA numbers are starting values. They come from one failure, not
