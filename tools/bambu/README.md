@@ -36,6 +36,12 @@ to `PYTHONPATH`.
 - `send.py` — Start a `project_file` print of a file already on the SD
   card. `--ams-tray` is required and is 0-based. `--check` only inspects a
   local `.gcode.3mf` for a real `M620 S0A` line.
+  It also enforces the material's protocol: see `protocols.py`.
+- `protocols.py` — What each material needs before a print starts (slicer
+  settings, AMS tray material, a warm chamber, things a person must
+  confirm). `flatten.py` applies the slicer settings; `send.py` refuses a
+  print that does not meet its protocol. A material with no protocol does
+  not print. Described in `docs/printing.md`.
 - `status.py` — Current job and AMS tray contents (read-only).
 - `monitor.py` — Poll status until FINISH or FAILED holds, or the time
   limit is reached. Read-only; never pauses, stops, or starts a print.

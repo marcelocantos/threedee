@@ -162,6 +162,19 @@ def main(argv=None) -> int:
     if args.filament_colour:
         filament_extra["filament_colour"] = [args.filament_colour]
 
+    # The material's protocol (protocols.py) decides some process settings; send.py checks the slice for them.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import protocols
+
+    kinds = resolve(idx, by_name, "filament", args.filament).get("filament_type") or []
+    material = kinds[0] if isinstance(kinds, list) and kinds else kinds or None
+    protocol = protocols.PROTOCOLS.get(material) if isinstance(material, str) else None
+    if protocol is None:
+        print(f"note: no material protocol for {material}; send.py will refuse this slice", file=sys.stderr)
+    elif protocol.process:
+        process_extra.update(protocol.process)
+        print(f"{material} protocol: process settings {protocol.process}", flush=True)
+
     machine = flatten(idx, by_name, "machine", args.machine, args.out_dir / "machine.json", machine_extra)
     flatten(idx, by_name, "process", args.process, args.out_dir / "process.json", process_extra)
     flatten(idx, by_name, "filament", args.filament, args.out_dir / "filament.json", filament_extra)

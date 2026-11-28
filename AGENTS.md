@@ -10,7 +10,12 @@ without Marcelo's explicit yes. Do not edit `bullseye.yaml` by hand.
 
 ## How a part gets made
 
-1. Measure or ask. Tag every dimension with its source (see
+1. Look, then measure or ask. Before asking Marcelo to measure anything,
+   use what already exists: photos already in the conversation (silkscreen
+   is readable, and positions scale from a known pitch such as 2.54 mm
+   header pads) and the manufacturer's board files, drawings and
+   datasheets. Ask only for what those cannot settle. Tag every dimension
+   with its source (see
    [Giving dimensions a source](#giving-dimensions-a-source)).
 2. Build a parametric model. Settings live at the top of the script, with
    real physical ranges and meaningful defaults, expressed from the user's
@@ -21,14 +26,17 @@ without Marcelo's explicit yes. Do not edit `bullseye.yaml` by hand.
    previews (assembly, cross-section, print orientation, and a swing check
    if anything moves). Details: [docs/orthograph.md](docs/orthograph.md).
 4. Wait for his yes on the design.
-5. Slice in Bambu Studio only, on this machine, with the profile agreed
+5. If the part has to fit something, print a fit coupon before the whole
+   part (see [Fit coupons](#fit-coupons)). The steps below apply to the
+   coupon first, then to the part.
+6. Slice in Bambu Studio only, on this machine, with the profile agreed
    for that part. How the CLI and presets are driven:
    [docs/printing.md](docs/printing.md) and
    [docs/bambu-tools.md](docs/bambu-tools.md).
-6. Upload the `.gcode.3mf` over FTPS, then run `tools/bambu/send.py --check`.
-7. Start the print only after a further explicit yes. Never treat a
+7. Upload the `.gcode.3mf` over FTPS, then run `tools/bambu/send.py --check`.
+8. Start the print only after a further explicit yes. Never treat a
    slice, an upload, or a passing `--check` as permission to print.
-8. After the print, photograph the part (`tools/bambu/snap.py`) and fold
+9. After the print, photograph the part (`tools/bambu/snap.py`) and fold
    what you learn back into the model and the project README.
 
 ## Orthograph
@@ -61,6 +69,12 @@ The printer is a Bambu Lab X1 Carbon, LAN Only, at `192.168.1.138`,
 AMS tray 0 = slot 1. The access code lives in Bambu Studio's config on
 this machine and is read at runtime. Never print, echo, hard-code, or
 commit it.
+
+Each material has a protocol in `tools/bambu/protocols.py` that the
+tools enforce: slicer settings, the AMS tray's material, a warm chamber
+where the material needs one, and things only Marcelo can confirm. A
+material with no protocol does not print. See
+[docs/printing.md](docs/printing.md#material-protocols).
 
 The usual starting profile in this repo is `0.20mm Standard @BBL X1C`.
 High-detail or living-hinge work, including the crocodile clip, uses
@@ -138,8 +152,8 @@ More on libraries, the `geometry_record` parts list, and this split:
 - Geometry is driven by named constants: line widths, layer heights, and
   fit clearances. Derive further dimensions from those. A "2 mm wall" is
   `2 * LINE_WIDTH` (or whatever the real multiple is), not a magic 2.
-- Print-in-place moving parts and press-fits get a coupon print and a
-  measurement before the full part is committed to a fit.
+- Anything that has to fit gets a coupon print before the full part is
+  committed to a fit (see [Fit coupons](#fit-coupons)).
 
 ## Designing for the printer
 
@@ -161,6 +175,34 @@ designer overrides when the part needs it — the crocodile clip does.
   lessons.
 - If anything articulates, run a swing (and latch) check through the
   full motion and show it, in Orthograph and in stills, before slicing.
+
+## Fit coupons
+
+A clearance in the source is a guess until plastic has met the real
+object. So when a part has to fit something (a circuit board, a shaft,
+a socket, another printed part, itself when it moves), print a sample of
+the fits first and the whole part second. A coupon costs minutes and
+grams; a full part that does not fit costs the whole print and tells you
+about only the first fit that failed.
+
+- **Cut it from the real model.** The coupon is the part intersected with
+  a slab or a box, not a redrawn test piece, so it cannot drift from the
+  part. Keep the cut as a named span in the source and export the coupon
+  beside the full part.
+- **Put every fit in it.** Choose the smallest piece that contains each
+  named clearance at least once, and assert that in a test (the span
+  covers the peg, the joint, the hole, and so on).
+- **Show it before printing it.** Place the coupon in Orthograph as its
+  own model, on the objects it will be tried on, with a numbered list of
+  what to check. Marcelo should know what the pieces are and what to do
+  with them before they are on the bed.
+- **Say what the cut changes.** An open-ended slice of a box is more
+  flexible than the box. Note anything the coupon cannot tell you.
+- **Record the result and change the constants.** Write what was tight,
+  loose or right in the project README, then change the named clearances
+  from it. Until then, every report on the part says its fits are
+  untested.
+- **Skip it only when nothing has to fit**, and say so.
 
 ## Giving dimensions a source
 

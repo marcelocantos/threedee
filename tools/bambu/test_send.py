@@ -9,6 +9,8 @@ from pathlib import Path
 import pytest
 
 SENDER = Path(__file__).with_name("send.py")
+# Every slice names its material; without one the protocol check refuses it.
+PLA = "; filament_type = PLA\n"
 
 
 def _check(path):
@@ -34,7 +36,7 @@ def _check(path):
 )
 def test_offline_check_requires_an_actual_ams_load(tmp_path, gcode, expected):
     path = tmp_path / "part.gcode"
-    path.write_text(gcode)
+    path.write_text(PLA + gcode)
 
     completed = _check(path)
 
@@ -48,8 +50,8 @@ def test_offline_zip_check_chooses_plate_one(tmp_path, plate_one_has_load):
     load = "M620 S0A\n"
     missing = "G90\n"
     with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("Metadata/plate_2.gcode", missing if plate_one_has_load else load)
-        archive.writestr("Metadata/plate_1.gcode", load if plate_one_has_load else missing)
+        archive.writestr("Metadata/plate_2.gcode", PLA + (missing if plate_one_has_load else load))
+        archive.writestr("Metadata/plate_1.gcode", PLA + (load if plate_one_has_load else missing))
 
     completed = _check(path)
 

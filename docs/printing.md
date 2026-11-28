@@ -88,6 +88,55 @@ and `include`) before passing them to the CLI. The CLI often leaves
 
 A typical slice recipe is in [bambu-tools.md](bambu-tools.md).
 
+## Material protocols
+
+Bambu's stock presets set temperatures and fan speeds and stop there.
+They do not say what else a material needs on this printer, and nothing
+in a stock job waits for it. A stock ASA job heats the bed and begins,
+in whatever air the chamber happens to hold: the X1 Carbon has no
+chamber heater and its start gcode has no wait. So this repo keeps its
+own standard for each material, in `tools/bambu/protocols.py`, and the
+tools enforce it:
+
+- `flatten.py` applies the protocol's slicer settings when it flattens
+  that material's preset.
+- `send.py --check` fails a slice that lacks them, and a slice whose
+  material has no protocol.
+- `send.py` then refuses to start unless the AMS tray it was given holds
+  the slice's material, the printer is free, and every `--confirm` the
+  protocol lists has been passed. If the protocol sets a chamber
+  minimum and the chamber is colder, it heats the bed, waits for the
+  chamber to reach it, and only then starts the print. If the chamber
+  does not get there in the protocol's time limit it turns the bed off
+  and refuses.
+
+A `--confirm` key stands for something no sensor reports (the plate is
+clear, the spool is dry). Pass one only after Marcelo has said it is
+so. Never infer it, and never carry it over from an earlier print.
+
+A material with no protocol does not print through these tools. Write
+the protocol first, with `proven=False` and the reason for each
+requirement, and set `proven=True` only after a print has finished
+under it. `--force` does not skip a protocol.
+
+| Material | State | Slice | Chamber | To confirm |
+| --- | --- | --- | --- | --- |
+| PLA | Proven | Nothing extra | No minimum | `plate-clear` |
+| ASA | Provisional | 5 mm outer brim on every part | 45 °C, warmed with the bed at 100 °C for up to 60 minutes | `plate-clear`, `plate-washed`, `enclosure-closed`, `spool-dry` |
+
+The ASA numbers are starting values. They come from one failure, not
+from a success: on 28 November 2026 the a removed project fit coupon was sent
+with the stock preset minutes after the printer was switched on (bed at
+25 °C), a part standing on a 6 mm disc came off the plate, and the job
+was cancelled at layer 22 of 72. The chamber read 40 °C just after,
+which is why the minimum is above that. Change the protocol from what
+each ASA print shows, and record the print here.
+
+`send.py` prints the AMS humidity and the chamber and bed temperatures
+before each start. Keep those lines with the print's record: they are
+the data the next change to a protocol should rest on. On 28 November
+2026 the AMS read 42 % RH.
+
 ## Process, in order
 
 1. Measure or ask, and tag sources.
@@ -101,9 +150,13 @@ A typical slice recipe is in [bambu-tools.md](bambu-tools.md).
    AMS mapping, and that the plate gcode contains a real `M620 S0A`.
 6. FTPS upload of the `.gcode.3mf`.
 7. `~/.py/bin/python tools/bambu/send.py --check --ams-tray 0 path.gcode.3mf`
-   (see [libraries.md](libraries.md) for why this is not `uv run`).
-8. His yes to start the print, then `send.py` (no `--check`) with the
-   same `--ams-tray` and the remote name already on the card.
+   (see [libraries.md](libraries.md) for why this is not `uv run`). It
+   checks the AMS load and the material's protocol.
+8. His yes to start the print, and his word on each thing the protocol
+   needs confirmed. Then `send.py` (no `--check`) with the same
+   `--ams-tray`, a `--confirm` for each, and the remote name already on
+   the card. For a material with a chamber minimum, expect it to warm
+   the chamber first.
 9. Photograph the result (`tools/bambu/snap.py`), and write what you
    learned into the project README and, if it is a general lesson, into
    this file.
