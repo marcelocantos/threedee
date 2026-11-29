@@ -61,7 +61,7 @@ uv run --frozen --offline python tools/geometry_record.py --check docs/geometry-
 ```
 
 `make geometry-check` drives this. The `PARTS` list inside the script
-does not currently include `crocodile-clip` or `(removed)`.
+does not currently include `crocodile-clip`.
 That is a gap, not an instruction to add them quietly.
 
 ## `tools/bambu/`

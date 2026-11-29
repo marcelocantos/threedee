@@ -107,7 +107,7 @@ pinned kernel and the interpreter that runs the as-cut suite can differ.
 
 `geometry-check` rebuilds the 17 scripts in
 [tools/geometry_record.py:34](tools/geometry_record.py). As-cut,
-haberdasher, the dissection tray, and a removed project are not in that list, so
+haberdasher, and the dissection tray are not in that list, so
 they are outside both `make all` and the geometry gate.
 
 Smallest change:
@@ -1062,7 +1062,7 @@ uv run --frozen --offline python -m pytest \
   projects/test_catflap_rpi.py projects/test_router_bit_rack.py \
   projects/test_triton_lifter.py projects/scale-rails/test_scale_rails.py \
   projects/dissections/test_cabinet.py projects/haberdasher/test_haberdasher.py \
-  projects/(removed) projects/puzzle-tray/test_fuzzy_3mf.py \
+  projects/puzzle-tray/test_fuzzy_3mf.py \
   projects/ascut/test_ascut_oracle.py tools/bambu/test_flatten.py \
   tools/bambu/test_send.py tools/bambu/test_reporting.py \
   tools/test_geometry_record.py -q -p no:cacheprovider

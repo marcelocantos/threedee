@@ -10,7 +10,7 @@ make        # build the default part set to its export/ directories
 make clean  # remove the default build outputs
 ```
 
-STL and STEP files are gitignored. The default build covers the twelve top-level designs and the trolley key, scale rails, puzzle tray, SSD stand, and mixer stand. The other generators have their own entry points under `projects/ascut/`, `projects/haberdasher/`, `projects/dissections/`, `projects/crocodile-clip/`, and `projects/(removed)`.
+STL and STEP files are gitignored. The default build covers the twelve top-level designs and the trolley key, scale rails, puzzle tray, SSD stand, and mixer stand. The other generators have their own entry points under `projects/ascut/`, `projects/haberdasher/`, `projects/dissections/`, and `projects/crocodile-clip/`.
 
 Run `make geometry-check` to rebuild the default part set and compare its STEP and STL exports with the pre-refactor baseline. The [independent comparison](docs/geometry-after.json) also covers the separate generators.
 

@@ -55,7 +55,7 @@ PROTOCOLS = {
         material="PLA",
         proven=True,
         why="Prints in a cold chamber on a clean textured plate; the mixer stand and the crocodile clip did.",
-        # The owner's request after the a removed project housing, 28 Nov 2026: no brim on
+        # The owner's request after a housing print, 28 Nov 2026: no brim on
         # small PLA parts, but give the plate time to warm through first.
         warm_bed=55,
         warm_minutes=5,
@@ -66,7 +66,7 @@ PROTOCOLS = {
         proven=False,
         why=(
             "ASA shrinks as it cools and sets near 100 deg C, so it has to stay warm while it prints. "
-            "28 Nov 2026: the a removed project fit coupon, stock preset, started minutes after power-on with the "
+            "28 Nov 2026: a fit coupon, stock preset, started minutes after power-on with the "
             "bed at 25 deg C; a part on a 6 mm disc came off the plate and the job was cancelled at layer 22."
         ),
         # A brim on every part: small footprints are the first to let go.

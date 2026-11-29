@@ -31,8 +31,8 @@ The crocodile-clip (and most of this repo's 3D review) lives in:
 
 Always `orthograph_open` that id before you finalize a placement into it.
 `orthograph_place_model` with `finalize` writes into the **active**
-document. Finalizing while another document is open (for example the
-a removed project housing doc) puts the model in the wrong place.
+document. Finalizing while another document is open (for example
+another project's doc) puts the model in the wrong place.
 
 Meshes are staged under `~/.orthograph/files/` on Colossus. The `path`
 argument to `orthograph_place_model` is relative to that directory, or an

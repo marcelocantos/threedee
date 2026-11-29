@@ -125,7 +125,7 @@ under it. `--force` does not skip a protocol.
 | ASA | Provisional | 5 mm outer brim on every part | 45 °C, warmed with the bed at 100 °C for up to 60 minutes | `plate-clear`, `plate-washed`, `enclosure-closed`, `spool-dry` |
 
 The ASA numbers are starting values. They come from one failure, not
-from a success: on 28 November 2026 the a removed project fit coupon was sent
+from a success: on 28 November 2026 a fit coupon was sent
 with the stock preset minutes after the printer was switched on (bed at
 25 °C), a part standing on a 6 mm disc came off the plate, and the job
 was cancelled at layer 22 of 72. The chamber read 40 °C just after,
