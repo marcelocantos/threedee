@@ -134,6 +134,13 @@ profile overrides and the hinge modifier were applied):
      input.3mf
    ```
 
+   Give `--export-3mf` an absolute path. The CLI changes into
+   `/Applications/BambuStudio.app/Contents/Resources/` before it writes,
+   so a relative output name lands inside the app bundle, along with the
+   `result.json` it always writes to its working directory. Input files
+   and `--load-settings` paths resolve before that change, so relative
+   inputs still work.
+
    `--assemble --export-3mf` without `--slice` is valid when you need
    to edit the assembled 3MF (for the modifier) and slice in a second
    invocation. A following `--slice 0 --export-3mf` on that assembled

@@ -6,7 +6,7 @@ EXPORTER := projects/export_part/__init__.py
 PROJECTS := $(wildcard projects/*.py)
 STAMPS   := $(PROJECTS:projects/%.py=export/.%.stamp)
 
-all: $(STAMPS) projects/trolley-key/export/.stamp projects/scale-rails/export/.stamp projects/puzzle-tray/export/.stamp projects/express-1m2-stand/export/.stamp projects/mixer-stand/export/.stamp
+all: $(STAMPS) projects/trolley-key/export/.stamp projects/scale-rails/export/.stamp projects/puzzle-tray/export/.stamp projects/express-1m2-stand/export/.stamp projects/mixer-stand/export/.stamp projects/crocodile-clip/export/.stamp projects/dress-dummy-foot/export/.stamp
 
 projects/trolley-key/export/.stamp: projects/trolley-key/ring_hook.py $(EXPORTER)
 	mkdir -p $(@D)
@@ -37,6 +37,16 @@ projects/mixer-stand/export/.stamp: projects/mixer-stand/mixer_stand.py $(EXPORT
 	cd $(@D) && $(UV) python ../mixer_stand.py --no-preview
 	@touch $@
 
+projects/crocodile-clip/export/.stamp: projects/crocodile-clip/thumb_release.py $(EXPORTER)
+	mkdir -p $(@D)
+	$(UV) python projects/crocodile-clip/thumb_release.py --no-preview
+	@touch $@
+
+projects/dress-dummy-foot/export/.stamp: projects/dress-dummy-foot/dress_dummy_foot.py $(EXPORTER)
+	mkdir -p $(@D)
+	cd $(@D) && $(UV) python ../dress_dummy_foot.py --no-preview
+	@touch $@
+
 export/.%.stamp: projects/%.py $(EXPORTER) | export
 	cd export && $(UV) python ../$<
 	@touch $@
@@ -45,7 +55,7 @@ export:
 	mkdir -p $@
 
 clean:
-	rm -rf export projects/trolley-key/export projects/scale-rails/export projects/puzzle-tray/export projects/express-1m2-stand/export projects/mixer-stand/export
+	rm -rf export projects/trolley-key/export projects/scale-rails/export projects/puzzle-tray/export projects/express-1m2-stand/export projects/mixer-stand/export projects/crocodile-clip/export projects/dress-dummy-foot/export
 
 .PHONY: all clean ascut-oracle geometry-check
 

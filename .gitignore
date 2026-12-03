@@ -11,3 +11,6 @@ tools/bambu/ip.local
 tools/bambu/*.json
 tools/bambu/*.log
 tools/bambu/*.jpg
+
+# Bambu Studio CLI writes this into its cwd; a relative run can drop it here.
+/result.json
