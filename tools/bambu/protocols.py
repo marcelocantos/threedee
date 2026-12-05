@@ -233,5 +233,10 @@ def warm_plate(protocol: Protocol, read_bed, set_bed, sleep, log, poll_seconds=1
     while held < protocol.warm_minutes * 60:
         sleep(poll_seconds)
         held += poll_seconds
+        now = read_bed()
+        if now is None or now < target - 2:
+            set_bed(0)
+            log(f"bed fell to {now} C during the hold (need at least {target - 2} C): bed turned off")
+            return False
     log("plate warmed through")
     return True

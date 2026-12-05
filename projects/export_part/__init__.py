@@ -12,6 +12,18 @@ from __future__ import annotations
 import build123d
 
 
+def require_span(size_z, size_x, thickness, length, thickness_tol=1e-6, length_window=1.0, what="solid"):
+    """Refuse a solid whose thickness or plan length is not the designed span.
+
+    SystemExit, not assert, so python -O cannot skip it. Callers run this
+    before they write a mesh.
+    """
+    if abs(float(size_z) - float(thickness)) > thickness_tol:
+        raise SystemExit(f"{what} thickness {size_z} != {thickness}")
+    if abs(float(size_x) - float(length)) > length_window:
+        raise SystemExit(f"{what} length {size_x} is not near {length}")
+
+
 def export_stl(shape, path, **kwargs):
     return build123d.export_stl(shape, path, **kwargs)
 

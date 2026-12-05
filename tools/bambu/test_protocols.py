@@ -183,7 +183,9 @@ def _warm(readings, protocol=None):
 
 
 def test_pla_warms_the_plate_and_holds_it():
-    result, bed, slept = _warm([25.0, 40.0, 53.0])
+    # The hold re-reads the bed every poll. Those samples stay at the
+    # ready threshold so the locked sleep total does not change.
+    result, bed, slept = _warm([25.0, 40.0, 53.0] + [53.0] * 20)
     assert result is True
     assert bed == [55]
     assert slept == 2 * 15 + 5 * 60
@@ -191,6 +193,26 @@ def test_pla_warms_the_plate_and_holds_it():
 
 def test_warm_plate_gives_up_when_the_bed_does_not_heat():
     result, bed, _ = _warm([25.0] * 1000)
+    assert result is False
+    assert bed == [55, 0]
+
+
+def test_warm_plate_does_not_accept_a_bed_twelve_degrees_low():
+    # 43 is twelve below 55. Ready is target - 2, which is 53.
+    result, bed, slept = _warm([25.0] + [43.0] * 1000)
+    assert result is False
+    assert bed == [55, 0]
+    assert slept == 10 * 60
+
+
+def test_warm_plate_give_up_takes_the_ten_minutes():
+    result, bed, slept = _warm([25.0] * 1000)
+    assert result is False and bed == [55, 0]
+    assert slept == 10 * 60
+
+
+def test_the_hold_drops_if_the_bed_falls():
+    result, bed, _slept = _warm([55.0] + [40.0] * 30)
     assert result is False
     assert bed == [55, 0]
 

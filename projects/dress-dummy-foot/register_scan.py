@@ -35,7 +35,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-import trimesh
 
 HERE = Path(__file__).resolve().parent
 SCAN = HERE / "scan" / "dress-dummy-foot-scan.stl"
@@ -45,8 +44,53 @@ FLOOR_ABOVE_UNDERSIDE = 6.85  # web top above the underside wall tips: 2.65 + 4.
                               # The scan's walls and ribs are still the original ~3.1 mm, so they will stand above the trimmed model.
 ORIGIN_UV = (-102.5, -4.6)   # MEASURED scan: outline's bottom-left corner in the rotated frame
 
+# Reviewed ceilings, mm. Not the RMS of the cloud being fitted.
+BOARD_RMS_CEILING_MM = 1.0
+FLOOR_RMS_CEILING_MM = 1.0
+EDGE_RMS_CEILING_MM = 1.0
+
+
+def fit_plane(points):
+    """Least-squares plane and the inlier RMS, the same rejection main uses."""
+    q = np.asarray(points, float)
+    if len(q) < 3:
+        raise SystemExit("a plane fit needs at least three points")
+    sel = np.ones(len(q), dtype=bool)
+    coef = None
+    residual = None
+    for _ in range(4):
+        chosen = q[sel]
+        design = np.c_[chosen[:, 0], chosen[:, 1], np.ones(len(chosen))]
+        coef = np.linalg.lstsq(design, chosen[:, 2], rcond=None)[0]
+        residual = q[:, 2] - (q[:, :2] @ coef[:2] + coef[2])
+        spread = float(residual[sel].std())
+        if spread == 0.0:
+            return coef, spread
+        nxt = np.abs(residual) < 2.5 * spread
+        if int(nxt.sum()) < 3:
+            return coef, spread
+        sel = nxt
+    return coef, float(residual[sel].std())
+
+
+def plane_rms(points) -> float:
+    return fit_plane(points)[1]
+
+
+def require_rms(label, rms, ceiling):
+    if rms > ceiling:
+        raise SystemExit(f"{label} RMS {rms} mm exceeds {ceiling}")
+
+
+def commit_board(points, write):
+    """Fit the board, refuse a bad plane, and only then let the caller write."""
+    require_rms("board plane", plane_rms(points), BOARD_RMS_CEILING_MM)
+    write()
+
 
 def main():
+    import trimesh
+
     mesh = trimesh.load(SCAN)
     parts = sorted(mesh.split(only_watertight=False), key=lambda c: -len(c.faces))
     main_c, scrap = parts[0], parts[1] if len(parts) > 1 else None
@@ -80,15 +124,8 @@ def main():
         board.append(frame(trimesh.sample.sample_surface_even(scrap, 60000, seed=1)[0]))
     board = np.vstack(board)
 
-    def lsq_plane(q):
-        a = np.c_[q[:, 0], q[:, 1], np.ones(len(q))]
-        return np.linalg.lstsq(a, q[:, 2], rcond=None)[0]
-
-    bp = lsq_plane(board)
-    for _ in range(3):
-        res = board[:, 2] - (board[:, :2] @ bp[:2] + bp[2])
-        bp = lsq_plane(board[np.abs(res) < 2.5 * res.std()])
-    board_rms = float(res[np.abs(res) < 2.5 * res.std()].std())
+    bp, board_rms = fit_plane(board)
+    require_rms("board plane", board_rms, BOARD_RMS_CEILING_MM)
 
     def height(q):
         return q[:, 2] - (q[:, :2] @ bp[:2] + bp[2])
@@ -123,6 +160,8 @@ def main():
     k, b = np.polyfit(ex, ey, 1)
     th = np.arctan(k)
     edge_rms = float(np.std(np.array(ey) - (k * np.array(ex) + b)))
+    require_rms("floor surface", floor_rms, FLOOR_RMS_CEILING_MM)
+    require_rms("mounting edge", edge_rms, EDGE_RMS_CEILING_MM)
 
     def to_part(pts_scan, flatten):
         q = frame(pts_scan)

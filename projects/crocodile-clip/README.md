@@ -51,9 +51,10 @@ uv run --frozen --offline python projects/crocodile-clip/crocodile_clip_long.py 
 Useful long-clip flags: `--n` (default 29), `--target-length` (closed
 length in mm, rounded to a whole period), `--open-angle` (default 15),
 `--fit-open-angle` (largest `N` that fits the 256 mm bed at that
-opening), `--out`, `--no-step`. The stamp target depends on
+opening), `--out`, `--no-step`. The stamp is on `make all`. It depends on
 `thumb_release.py` only and does not build the long variant. `make clean`
-does not currently remove `projects/crocodile-clip/export`.
+removes `projects/crocodile-clip/export` and
+`projects/dress-dummy-foot/export`.
 
 ## Geometry that does not change
 

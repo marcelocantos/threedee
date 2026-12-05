@@ -381,6 +381,7 @@ def place(shape, deg, centre_xy):
 
 
 bb = foot.bounding_box()
+export_part.require_span(bb.size.Z, bb.size.X, total_thickness, length, what="foot")
 report = {
     "length_mm": round(bb.size.X, 1),
     "width_mm": round(bb.size.Y, 1),

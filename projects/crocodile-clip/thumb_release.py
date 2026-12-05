@@ -161,6 +161,10 @@ Z_TOP_ROOT = Z_TOP_ROOT_V36 + FLANK_GROWTH  # 10.83
 Z_BOT_TIP = Z_BOT_TIP_V36 - FLANK_GROWTH  # 3.06
 Z_TOP_TIP = Z_TOP_TIP_V36 + FLANK_GROWTH  # 8.94
 TOOTH_Z = Z_TOP_ROOT - Z_BOT_ROOT  # 9.66 at B's lobe face
+# Plan extent of the tooth's bounding box along Y. A 1 mm window in
+# require_span is the tripwire; the literal is the one in
+# tools/test_solid_span.py, not a value recomputed from the solid there.
+THUMB_PLAN_LENGTH_MM = 15.078
 TIP_Z = Z_TOP_TIP - Z_BOT_TIP  # 5.88
 Z_CENTER = 6.0
 Z_HEIGHT = 12.0
@@ -899,6 +903,10 @@ def main(argv=None):
 
     EXPORT.mkdir(parents=True, exist_ok=True)
     tooth = make_tooth()
+    tooth_size = tooth.bounding_box().size
+    export_part.require_span(
+        tooth_size.Z, tooth_size.Y, TOOTH_Z, THUMB_PLAN_LENGTH_MM, what="thumb tooth",
+    )
     hole = make_hole_cutter()
     leaf = make_leaf()
     front = make_front_cutter()

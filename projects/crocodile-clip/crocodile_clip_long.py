@@ -50,6 +50,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import clip_gates  # noqa: E402
 import thumb_release as tr  # noqa: E402  (v3.8, unchanged)
 
 import types  # noqa: E402
@@ -434,10 +435,24 @@ def v38_tooth_leaf_vertices():
 
 
 def max_n_for_open_angle(open_deg, jawA, jawB, tl, margin=BED_MARGIN_MM, n_max=60):
+    """Largest n whose spliced jaws, the solid main exports, fit the bed.
+
+    Not extent_clouds: that rigidly translates the unspliced jaws and the
+    v3.8 tooth, which is the wrong model once the jaws are cut and rejoined.
+    """
     limit = BED_MM - 2 * margin
     best = 0
+    tooth = None if tl is None else np.asarray(tl, float)
     for n in range(0, n_max + 1):
-        a, b = extent_clouds(n, jawA, jawB, tl)
+        bl, _nb = splice(jawB, n)
+        al_latched, _na = splice(rotate_manifold_about_hinge(jawA, 180.0), n)
+        al = rotate_manifold_about_hinge(al_latched, -180.0)
+        a, _ = from_manifold(al)
+        b, _ = from_manifold(bl)
+        if tooth is not None and len(tooth):
+            carried = tooth.copy()
+            carried[:, :2] += n * TOOTH_PITCH * E_D
+            b = np.vstack([b, carried])
         if layout_extent(a, b, open_deg, 0.5)[0] <= limit:
             best = n
         else:
@@ -507,10 +522,15 @@ def main(argv=None):
     tag = f"N{n}"
     print(f"N_TEETH = {n}; closed length {length_for_n(n, l0):.2f} mm (v3.8 {l0:.2f}); pitch {TOOTH_PITCH} mm")
 
+    err_b = periodicity_error(B0)[0]
+    err_a = periodicity_error(rotate_manifold_about_hinge(A0, 180.0))[0]
     print("periodicity error (mm3 symmetric difference of adjacent periods): "
-          f"B {periodicity_error(B0)[0]:.3f}, A latched {periodicity_error(rotate_manifold_about_hinge(A0, 180.0))[0]:.3f}")
+          f"B {err_b:.3f}, A latched {err_a:.3f}")
+    clip_gates.require_periodicity(err_b)
+    clip_gates.require_periodicity(err_a)
     Bl, nb = splice(B0, n)
     Al_latched, na = splice(rotate_manifold_about_hinge(A0, 180.0), n)
+    clip_gates.require_one_component(nb, na)
     Al = rotate_manifold_about_hinge(Al_latched, -180.0)
     print(f"spliced: B {Bl.volume():.1f} mm3 ({nb} shells before dropping slivers), A {Al.volume():.1f} mm3 ({na})")
 
@@ -533,7 +553,10 @@ def main(argv=None):
     for name, M in meshes.items():
         V, F, grid = export_mesh(M)
         np_meshes[name] = (V, F)
-        write_stl(out / f"crocodile-clip-long-{tag}-{name}.stl", V, F)
+        clip_gates.commit_mesh(
+            out / f"crocodile-clip-long-{tag}-{name}.stl",
+            name, V, F, grid, is_closed(V, F), write_stl,
+        )
         print(f"  {name}: V {M.volume():.2f} mm3, {len(F)} tris, status {M.status()}, "
               f"closed after float32 rounding: {is_closed(V, F)} (weld grid {grid})")
     if not a.no_step:

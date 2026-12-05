@@ -72,7 +72,9 @@ commit it.
 
 Each material has a protocol in `tools/bambu/protocols.py` that the
 tools enforce: slicer settings, the AMS tray's material, a warm chamber
-where the material needs one, and things only Marcelo can confirm. A
+where the material needs one, and a plate warm for PLA (`warm_bed`,
+`warm_minutes`) before the start. That plate wait is not part of
+`--check`. Things only Marcelo can confirm stay on the protocol. A
 material with no protocol does not print. See
 [docs/printing.md](docs/printing.md#material-protocols).
 
@@ -95,16 +97,20 @@ described in [docs/printing.md](docs/printing.md).
   monitor, camera snap, light, FTPS). See
   [docs/bambu-tools.md](docs/bambu-tools.md) and
   [tools/bambu/README.md](tools/bambu/README.md).
-- `tools/geometry_record.py` — STEP and STL identity of the Makefile
-  parts. See [docs/libraries.md](docs/libraries.md).
+- `tools/geometry_record.py` — STEP and STL identity of the original
+  17 PARTS. The default `make` build also includes the crocodile thumb
+  release and the dress-dummy foot. `make geometry-check` rebuilds the
+  original 17 PARTS and does not include the thumb release or the foot.
+  See [docs/libraries.md](docs/libraries.md).
 - `docs/` — Geometry baseline and after-change identity records, review
   notes, and the operating guides this file points to
   (`orthograph.md`, `printing.md`, `bambu-tools.md`, `libraries.md`).
 - `hygiene.yaml`, `bullseye.yaml` — Check config. `hygiene.yaml` may be
   edited directly; `bullseye.yaml` may not (use the Bullseye MCP or CLI:
   open, query, commit).
-- `Makefile` — `make` builds every listed part (or `make starlock_holders`).
-  Needs `uv sync` first.
+- `Makefile` — `make` with no target builds the default set. `make
+  export/.starlock_holders.stamp` builds that one part. Needs `uv sync`
+  first.
 
 There is no in-repo kinematics library, and no checked-in Orthograph
 push script.
@@ -115,7 +121,8 @@ CAD work goes through `uv` and the worktree `.venv`:
 
 ```sh
 uv sync
-make                  # or: make starlock_holders
+make                                 # default set
+make export/.starlock_holders.stamp  # that one part
 uv run --frozen --offline python projects/crocodile-clip/crocodile_clip_long.py
 ```
 
@@ -166,7 +173,9 @@ designer overrides when the part needs it — the crocodile clip does.
 - Walls are whole numbers of lines, at least two (one outline plus one
   inner wall), unless a single-wall skin is a deliberate, named
   exception.
-- Heights are whole numbers of layers.
+- Heights are whole layers, except where a part README says the slicer
+  rounds a measured thickness. The dress-dummy foot is one: 9.5 mm
+  total, 2.65 mm ribs, 0.20 mm layers.
 - Clearances are named by the kind of fit, not copied as raw millimetres
   from a previous part.
 - Prefer a snap-off anchor leaf at a thin extremity over a brim when the

@@ -13,7 +13,11 @@ It also enforces the material's protocol (protocols.py), which --force does
 not skip: the slice must carry the protocol's settings, the AMS tray must hold
 the slice's material, every --confirm the protocol lists must be given, and
 the chamber must be as warm as the protocol requires. When it is not, this
-heats the bed and waits for it before starting the print.
+heats the bed and waits for it before starting the print. PLA also warms the
+plate (warm_bed, warm_minutes) before the start: the bed is commanded to
+55 C, send proceeds once a reading is at least 53 C, and during the following
+five minutes a reading under 53 C turns the bed off and the warm-up fails.
+That wait is not part of --check.
 """
 
 from __future__ import annotations
@@ -35,6 +39,15 @@ AMS_LOAD = "M620 S0A"
 # read that member and no other: a suffix such as not_plate_1.gcode is a
 # different file, and plate_2.gcode is a different plate.
 PLATE_GCODE = "Metadata/plate_1.gcode"
+
+
+def project_file_ack(pr: dict) -> bool:
+    """True only for a project_file reply that carries a result.
+
+    The warm-up's gcode_line replies also carry result=SUCCESS. Those are
+    not the print starting.
+    """
+    return pr.get("command") == "project_file" and bool(pr.get("result"))
 
 
 def plate_gcode_text(path: Path) -> str:
@@ -178,7 +191,7 @@ def main(argv=None) -> int:
                 for k in ("command", "result", "reason", "sequence_id", "err_code", "error_code")
                 if k in pr
             }
-            if pr.get("command") == "project_file":
+            if project_file_ack(pr):
                 # Only the reply to project_file says whether the print started. The
                 # warm-up's gcode_line replies also carry result=SUCCESS (28 Nov 2026).
                 print("ACK", info, flush=True)
@@ -244,7 +257,7 @@ def main(argv=None) -> int:
         start_print(client)
         deadline = time.time() + args.wait
         while time.time() < deadline:
-            if ack.get("command") == "project_file" and ack.get("result"):
+            if project_file_ack(ack):
                 break
             time.sleep(0.2)
     finally:

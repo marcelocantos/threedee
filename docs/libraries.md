@@ -48,21 +48,22 @@ package does not.
 
 ## `tools/geometry_record.py`
 
-Records geometric identity of every part the Makefile builds: volume,
+The default build includes the crocodile thumb release and the dress-dummy foot. This script records geometric identity of the original 17 `PARTS`: volume,
 bounding box, centre of mass, and face count from the STEP solid, plus
 a mesh hash of the STL the script actually wrote (SHA-256 of triangle
 records sorted by their bytes, so triangle order and the STL header do
-not matter). A second run is used to measure kernel noise before any
-tolerance is claimed.
+not matter). `--out` records two runs and proposes STEP tolerances
+from their difference. `make geometry-check` trusts the edited
+`docs/geometry-baseline.json` and does not remeasure noise. Unstable
+STL area is stored and not compared. The scale-rail triangle spans are
+leftover margins.
 
 ```sh
 uv run --frozen --offline python tools/geometry_record.py --out docs/geometry-baseline.json
 uv run --frozen --offline python tools/geometry_record.py --check docs/geometry-baseline.json
 ```
 
-`make geometry-check` drives this. The `PARTS` list inside the script
-does not currently include `crocodile-clip`.
-That is a gap, not an instruction to add them quietly.
+`make geometry-check` drives this. It rebuilds those original 17 `PARTS` and does not include the thumb release or the foot.
 
 ## `tools/bambu/`
 
@@ -127,8 +128,7 @@ and in stills.
 ## Makefile notes
 
 `make` builds the listed generators into each project's `export/` (often
-via a stamp file). An uncommitted crocodile-clip stamp target depends on
-`thumb_release.py` only, not on `crocodile_clip_long.py`, and `make clean`
-does not currently remove `projects/crocodile-clip/export`. Treat that as
-an open inconsistency, not as a silent invitation to rewrite the
-Makefile.
+via a stamp file). The crocodile-clip stamp is on `make all`. It builds
+`thumb_release.py` only, not `crocodile_clip_long.py`. `make clean`
+removes `projects/crocodile-clip/export` and
+`projects/dress-dummy-foot/export`.

@@ -1,6 +1,7 @@
 # Copyright 2026 Marcelo Cantos
 # SPDX-License-Identifier: Apache-2.0
 
+import importlib.util
 import subprocess
 import sys
 import zipfile
@@ -69,6 +70,15 @@ def test_offline_zip_check_ignores_a_lookalike_plate_name(tmp_path):
 
     assert completed.returncode == 1, completed.stdout
     assert "MISSING M620 S0A in plate gcode" in completed.stdout
+
+
+def test_gcode_line_success_is_not_a_project_file_ack():
+    spec = importlib.util.spec_from_file_location("bambu_send", SENDER)
+    send = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(send)
+    assert send.project_file_ack({"command": "gcode_line", "result": "SUCCESS"}) is False
+    assert send.project_file_ack({"command": "project_file", "result": "SUCCESS"}) is True
+    assert send.project_file_ack({"command": "project_file"}) is False
 
 
 def test_offline_zip_check_fails_when_plate_one_is_absent(tmp_path):

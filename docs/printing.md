@@ -104,11 +104,15 @@ tools enforce it:
   material has no protocol.
 - `send.py` then refuses to start unless the AMS tray it was given holds
   the slice's material, the printer is free, and every `--confirm` the
-  protocol lists has been passed. If the protocol sets a chamber
-  minimum and the chamber is colder, it heats the bed, waits for the
-  chamber to reach it, and only then starts the print. If the chamber
-  does not get there in the protocol's time limit it turns the bed off
-  and refuses.
+  protocol lists has been passed. PLA also warms the plate (`warm_bed`,
+  `warm_minutes`) before the start. The bed is commanded to 55 °C. Send
+  proceeds once a reading is at least 53 °C. During the following five
+  minutes the bed is read each poll, and a reading under 53 °C turns the
+  bed off and the warm-up fails. That wait is not part of `--check`. If
+  the protocol sets a chamber minimum and the chamber is colder, it heats
+  the bed, waits for the chamber to reach it, and only then starts the
+  print. If the chamber does not get there in the protocol's time limit
+  it turns the bed off and refuses.
 
 A `--confirm` key stands for something no sensor reports (the plate is
 clear, the spool is dry). Pass one only after Marcelo has said it is
@@ -121,7 +125,7 @@ under it. `--force` does not skip a protocol.
 
 | Material | State | Slice | Chamber | To confirm |
 | --- | --- | --- | --- | --- |
-| PLA | Proven | Nothing extra | No minimum; the bed is held at 55 °C for 5 minutes before the start, so the plate warms through | `plate-clear` |
+| PLA | Proven | Nothing extra | No minimum. The bed is commanded to 55 °C. Send proceeds once a reading is at least 53 °C. During the following five minutes the bed is read each poll, and a reading under 53 °C turns the bed off and the warm-up fails | `plate-clear` |
 | ASA | Provisional | 5 mm outer brim on every part | 45 °C, warmed with the bed at 100 °C for up to 60 minutes | `plate-clear`, `plate-washed`, `enclosure-closed`, `spool-dry` |
 
 The ASA numbers are starting values. They come from one failure, not
@@ -155,8 +159,12 @@ the data the next change to a protocol should rest on. On 28 November
 8. His yes to start the print, and his word on each thing the protocol
    needs confirmed. Then `send.py` (no `--check`) with the same
    `--ams-tray`, a `--confirm` for each, and the remote name already on
-   the card. For a material with a chamber minimum, expect it to warm
-   the chamber first.
+   the card. For PLA, expect it to warm the plate first (`warm_bed`,
+   `warm_minutes`): the bed is commanded to 55 °C, send proceeds once a
+   reading is at least 53 °C, and during the following five minutes a
+   reading under 53 °C turns the bed off and the warm-up fails. That
+   wait is not part of `--check`. For a material with a chamber
+   minimum, expect it to warm the chamber first.
 9. Photograph the result (`tools/bambu/snap.py`), and write what you
    learned into the project README and, if it is a general lesson, into
    this file.

@@ -29,7 +29,7 @@ The toe tab has three small nubs. The toe is the narrow end.
 | --- | --- |
 | `dress_dummy_foot.py` | build123d model. Settings at the top. |
 | `register_scan.py` | Puts the scan in the model's frame (needs trimesh: `~/.py/bin/python`). |
-| `preview.py` | Preview PNGs (`v4-*`, `v5-pin-sections`, `v6-*`) (needs trimesh and matplotlib). |
+| `preview.py` | Preview PNGs are `v4-*.png` and `v5-pin-sections.png`. `v5-pin-sections.png` is the same pin figure as `v4-08`. They load whatever STL is in `export/` (needs trimesh and matplotlib). |
 | `scan/dress-dummy-foot-scan.stl` | Raw scan (git-ignored, like all STLs). |
 | `export/dress-dummy-foot.stl`, `.step` | Solid 9.5 mm part, no pin holes or bosses; underside wall tips on Z = 0. |
 | `export/dress-dummy-foot-plate.stl` | The same, turned diagonally and centred on a 256 mm plate. |
@@ -95,8 +95,9 @@ one-piece print came out well (3 Dec 2026) aside from being too thick.
 The split/pin halves are still exported if a support-free print is
 wanted: split at the web mid-plane (Z = 4.75). Each half is half the
 web plus one face's walls and ribs, printed cut face down, ribs up, no
-supports, about 4.75 mm tall. The halves are mirror images of each
-other apart from the pin holes. Each half needs the bed's diagonal (a
+supports, about 4.75 mm tall. The halves are mirrors, including the
+holes. Both are a 2.00 mm snug press fit. The clearances are separate
+constants so one side can change later. Each half needs the bed's diagonal (a
 228.9 mm square at 53 degrees, 246 mm usable), so it is one half per
 plate.
 

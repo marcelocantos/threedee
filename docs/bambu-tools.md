@@ -67,9 +67,11 @@ section is a map, not a substitute for it.
   enforces the material's protocol (`protocols.py`, described in
   [printing.md](printing.md#material-protocols)): `--check` covers the
   slice, and a send also checks the AMS tray's material, needs each
-  `--confirm KEY` the protocol lists, and warms the chamber first when
-  the protocol sets a minimum. The file must be local: a name that is
-  only on the card is refused.
+  `--confirm KEY` the protocol lists, warms the chamber first when the
+  protocol sets a minimum, and for PLA also warms the plate (`warm_bed`,
+  `warm_minutes`) before the start. That plate wait is not part of
+  `--check`. The file must be local: a name that is only on the card is
+  refused.
 - **`protocols.py`** — The material protocols themselves, and the
   checks `flatten.py` and `send.py` call. Standard library only.
 - **`status.py`** — One-shot MQTT status.
